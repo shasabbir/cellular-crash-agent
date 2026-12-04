@@ -1,0 +1,72 @@
+Agentic Digital Twin for Forecast-Guided and Verified Disaster Recovery in 5G/6G Cellular Networks
+
+Sabbir Hossain (26-94030-1) and Pritam Banik (25-93822-2)
+
+Abstract
+
+Cellular outages during disasters can interrupt emergency traffic and overload surviving cells. This proposal examines whether a recovery controller can restore critical service sooner by forecasting degradation and testing candidate actions in a digital twin. The twin uses recent telemetry to predict the effects of bounded actions before execution. The controller then checks observed service and reverses changes that breach operating limits. A multicell 5G simulation will generate telemetry and outage labels for training and evaluation. Matched trials will compare the full controller with reactive policies and component ablations using recovery time, critical-service availability, and harm to unaffected users. The findings will inform the design of future cellular recovery systems.
+
+Index Terms
+
+5G New Radio, agentic control, digital twins, disaster recovery, radio access networks, service availability.
+
+I. Introduction
+
+When a disaster cuts the link between a base station and the cellular core, emergency services may become unreachable even if the radio remains active [1]. Losing a base station also shifts demand to neighboring cells, where additional load can affect users outside the outage area. Sheng et al. characterize disaster resistance through network capacity scalability and study aerial access points for restoring service [2]. Raza et al. combine outage detection with reinforcement-learning-based power and tilt adjustment and account for users already served by the neighboring cells [3]. Huang et al. demonstrate closed-loop radio access network (RAN) digital-twin optimization in field trials focused on data rates and energy use [4].
+
+This study asks whether forecast-guided twin screening and rollback shorten critical-service downtime during compound outages with delayed telemetry while keeping service loss for unaffected users within a preset limit. Matched experiments will isolate the role of each component. The study uses 5G New Radio (NR) to inform future 6G recovery designs.
+
+II. Methodology
+
+A. Simulation and Data Generation
+
+A multicell ns-3/5G-LENA model will represent mobile users and routine and critical flows, building on prior simulation of end-to-end service under capacity constraints [5]. The pilot will apply, verify, and revert one bounded power adjustment after a cell outage. Later runs will include backhaul loss and emergency traffic surges.
+
+At each decision interval, the simulator will log per-cell load and availability, recent user throughput and latency, radio signal quality, and backhaul status. Events and simulator outcomes will provide labels automatically. A short-horizon model will estimate demand and the risk of crossing the critical-service threshold from telemetry available at decision time. Research on cellular traffic forecasting under irregular observations motivates testing missing and delayed inputs [6]. The forecast will use observable precursors such as rising load or backhaul loss. Abrupt failures without warning will exercise the reactive path. Scheduled event times and simulator ground truth will be reserved for labeling and scoring.
+
+Figure 1. The twin screens candidate actions. Post-action telemetry determines whether the controller keeps or reverts the selected change.
+
+B. Twin Screening, Execution, and Rollback
+
+A separate predictive surrogate synchronized with RAN telemetry will estimate critical and unaffected users' service from a recent telemetry window, the forecast, and each candidate action. This follows the preverification role proposed for 6G network twins [7]. The pilot will fit a regression model on matched runs that vary the action and compare it with a persistence predictor.
+
+The agent in Fig. 1 will consider no action, reassociation to an eligible neighboring cell, bounded transmit-power changes, and emergency-traffic prioritization. It will reject actions that exceed load or power limits or predict unacceptable degradation for unaffected users. It will select the feasible action with the highest predicted critical-service availability and defer if telemetry is stale or predicted gains are negligible. During verification, the controller will pause new interventions so that checks reflect one action at a time. It will restore the last feasible configuration if a threshold is breached and reversal remains possible. The decision log will record proposed, rejected, executed, and reverted actions.
+
+C. Run Splits and Reproducibility
+
+Training, validation, and test partitions will be assigned by scenario configuration and random seed before telemetry windows are formed. All counterfactual variants of an episode will stay in the same partition. Training data will determine preprocessing and model fits. Validation data will determine forecast triggers and decision bounds. The service targets will be fixed before testing. Held-out tests will vary the workload and include at least one compound disruption excluded from tuning. Each run will record the configuration, seed, software version, telemetry, decisions, and completion status.
+
+III. Planned Results and Analysis
+
+D. Comparisons and Controls
+
+Fig. 2 pairs runs across methods using the same scenario, offered traffic, and random seed. The active controllers share the same recovery actions and hard limits. The reactive baseline selects an action using observed service and neighbor load. Prior compensation studies motivate coverage and fairness checks [2], [3]. Removing twin screening tests the value of preverification [7] under delayed telemetry and forecast error. We will report prediction and decision latency separately.
+
+Figure 2. Paired evaluation. Each ablation disables one component in a separate run.
+
+E. Key Performance Indicators
+
+The primary KPI, time to recovery, runs from disruption to the start of the first full verification window in which the share of critical users meeting throughput and delay targets stays at or above the service threshold. We will report recovery time in seconds, capped at a fixed horizon, and the fraction of runs still unrecovered at that horizon. Follow-up will cover threshold crossings near the horizon.
+
+The performance curve will also show temporary recoveries and repeated degradation, as motivated by resilience analysis under overlapping hazards [8]. We will report critical-service availability as the percentage of critical-user time meeting the target and use fifth-percentile throughput to detect losses hidden by network averages. Safety will be measured by the share of applied actions followed by a constraint breach and by service loss among unaffected users. We will record rollback frequency, check whether reversions restore the previous service level, and compare simulated energy per episode under the same energy model. Forecast Brier score and twin action-ranking accuracy will diagnose where poor decisions originate.
+
+F. Analysis and Interpretation
+
+We will align service trajectories at the first disruption and report paired differences with 95% bootstrap intervals by resampling matched runs within scenario families. The pilot will set repetition counts, service targets, and an acceptable service-loss margin before final testing. Success requires shorter mean capped recovery time than the reactive baseline on held-out runs. For users outside the initial outage, the decrease in target attainment relative to the baseline must also stay within the preset margin, measured in percentage points over the same horizon. Ablations will help explain when gains depend on usable warnings, twin ranking, or rollback.
+
+For compound events, we will mark later disruptions on the same trajectory and count service drops after the initial recovery window. This will reveal cases where a policy restores service briefly but fails to maintain it. We will inspect decision logs to distinguish false alarms, poorly ranked actions, and reversions that arrive too late. We will also report how often the controller defers action when telemetry is stale and how that affects service availability under the same disruption. Disruption-free runs will quantify unnecessary interventions and any service cost introduced by false alarms during healthy operation.
+
+IV. Conclusion
+
+This study will test whether forecasting and verified recovery actions shorten critical-service disruptions while protecting unaffected users. Simulator-generated telemetry and matched ablations will identify which components justify their cost and which scenarios are handled adequately by reactive rules. Conclusions will apply to the tested 5G conditions. Operational traces or a physical testbed would be needed to assess field performance.
+
+References
+
+[1] L. Janzen and M. Hollick, "Making cellular networks crisis-proof: Towards island-ready, resilient-by-design 6G communication networks," Comput. Commun., vol. 247, Art. no. 108407, 2026, doi: 10.1016/j.comcom.2025.108407.
+[2] M. Sheng, X. Chen, J. Liu, J. Li, and T. Q. S. Quek, "Toward disaster-resistant cellular communication networks based on network capacity scalability," IEEE Trans. Wireless Commun., vol. 24, no. 6, pp. 5310–5322, 2025, doi: 10.1109/TWC.2025.3546675.
+[3] W. Raza, M. U. B. Farooq, A. Ijaz, M. Manalastas, and A. Imran, "AI-powered resilience: A dual-approach for outage management in dense cellular networks," Comput. Commun., vol. 236, Art. no. 108129, 2025, doi: 10.1016/j.comcom.2025.108129.
+[4] Y. Huang et al., "AI empowered modeling, closed-loop optimization, and field trials of RAN digital twin," IEEE Netw., vol. 40, no. 1, pp. 154–164, 2026, doi: 10.1109/MNET.2025.3565716.
+[5] A. Larrañaga-Zumeta, N. Villegas, K. Koutlia, L. Diez, R. Agüero, and S. Lagén, "Analysis of different functional split options for XR traffic in 5G-LENA," Simul. Model. Pract. Theory, vol. 145, Art. no. 103211, 2025, doi: 10.1016/j.simpat.2025.103211.
+[6] X. Chen et al., "A structured distributed learning framework for irregular cellular spatial-temporal traffic prediction," Digit. Commun. Netw., vol. 11, no. 5, pp. 1457–1468, 2025, doi: 10.1016/j.dcan.2025.04.003.
+[7] G. Liu et al., "Native design for 6G digital twin network: Use cases, architecture, functions, and key technologies," IEEE Internet Things J., vol. 12, no. 15, pp. 29135–29151, 2025, doi: 10.1109/JIOT.2025.3553500.
+[8] Y. Wei, Y. Cheng, H. Liao, and E. A. Elsayed, "Resilience modeling for an engineered network with multimodal performance under multiple recurrent hazards," Reliab. Eng. Syst. Saf., vol. 266, Art. no. 111640, 2026, doi: 10.1016/j.ress.2025.111640.
