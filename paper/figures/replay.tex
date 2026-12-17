@@ -1,0 +1,22 @@
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[process,text width=6.1cm] (group) at (3.95,0) {Assign the episode group to train, validation, or test};
+  \node[environment,text width=6.1cm] (prefix) at (3.95,-1.05) {Replay the same prefix through decision epoch $t$};
+  \node[process,minimum width=2.14cm] (a0) at (1.24,-2.42) {No action $\NoAct$};
+  \node[process,minimum width=2.14cm] (a1) at (3.95,-2.42) {Candidate $a_1$};
+  \node[process,minimum width=2.14cm] (a2) at (6.66,-2.42) {Candidate $a_2$};
+  \node[environment,text width=6.1cm] (targets) at (3.95,-3.78) {Record action-conditioned service over the same horizon};
+  \draw[edge] (group) -- (prefix);
+  \draw[semithick] (prefix.south) -- (3.95,-1.72);
+  \draw[edge] (3.95,-1.72) -| (a0.north);
+  \draw[edge] (3.95,-1.72) -- (a1.north);
+  \draw[edge] (3.95,-1.72) -| (a2.north);
+  \draw[semithick] (a0.south) |- (3.95,-3.11);
+  \draw[semithick] (a1.south) -- (3.95,-3.11);
+  \draw[semithick] (a2.south) |- (3.95,-3.11);
+  \draw[edge] (3.95,-3.11) -- (targets.north);
+\end{tikzpicture}
+\caption{Matched replay for twin training. Each branch starts from the verified common prefix. All branches remain in the parent episode's partition.}
+\label{fig:replay}
+\end{figure}

@@ -1,0 +1,24 @@
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[environment,text width=6.6cm] (case) at (3.93,0) {Matched topology, event schedule, workload, and seed};
+  \node[process,text width=1.82cm,minimum height=13mm] (base) at (1.18,-1.47)
+    {\textbf{Baselines}\\No recovery\\Reactive rules};
+  \node[decision,text width=1.55cm,minimum height=13mm] (full) at (3.51,-1.47)
+    {\textbf{Full}\\\textbf{controller}};
+  \node[process,text width=2.68cm,minimum height=13mm] (ablate) at (6.18,-1.47)
+    {\textbf{One removal per run}\\Forecast, twin screening,\\or rollback};
+  \node[environment,text width=6.6cm] (evidence) at (3.93,-2.94)
+    {Paired recovery-time and service-attainment differences};
+  \draw[semithick] (case.south) -- (3.93,-0.59);
+  \draw[edge] (3.93,-0.59) -| (base.north);
+  \draw[edge] (3.51,-0.59) -- (full.north);
+  \draw[edge] (3.93,-0.59) -| (ablate.north);
+  \draw[semithick] (base.south) |- (3.93,-2.32);
+  \draw[semithick] (full.south) -- (3.51,-2.32);
+  \draw[semithick] (ablate.south) |- (3.93,-2.32);
+  \draw[edge] (3.93,-2.32) -- (evidence.north);
+\end{tikzpicture}
+\caption{Paired evaluation on held-out episodes. Component removals estimate the contribution of individual stages under the same scenario inputs and operating limits.}
+\label{fig:evaluation}
+\end{figure}

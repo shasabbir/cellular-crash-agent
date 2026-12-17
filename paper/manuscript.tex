@@ -1,0 +1,42 @@
+\documentclass[10pt,journal,letterpaper]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{cite}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+\providecommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\NoAct}{a_{\varnothing}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\tikzset{
+  process/.style={draw,rounded corners=2pt,align=center,font=\footnotesize,
+                   inner sep=4pt,minimum height=8.5mm,fill=blue!5},
+  environment/.style={process,fill=black!4},
+  decision/.style={process,fill=orange!13},
+  edge/.style={-{Stealth[length=2mm]},semithick},
+  flowlabel/.style={font=\scriptsize,align=center,fill=white,inner sep=1.5pt}
+}
+
+\title{Forecast-Guided and Verified Disaster Recovery\\ in 5G Networks Using an Agentic Digital Twin}
+\author{Sabbir~Hossain and Pritam~Banik}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Cellular disasters can interrupt critical flows, leave radios isolated by backhaul failures, and shift demand onto surviving cells. This article proposes a recovery controller for a simulated 5G New Radio network. It forecasts near-term service degradation, predicts the effects of a finite set of recovery actions with a telemetry-synchronized digital twin, and checks observed service after execution. The controller can defer uncertain actions and revert feasible configuration changes when service or operating limits are breached. The methodology specifies scenario generation, matched action replays, grouped data partitions, and paired evaluation against reactive controls and component ablations. The primary comparison will test whether the full controller reduces capped recovery time while keeping service loss for previously unaffected users within a preset margin.
+\end{abstract}
+
+\begin{IEEEkeywords}
+5G New Radio, agentic control, digital twins, disaster recovery, network resilience, radio access networks.
+\end{IEEEkeywords}
+
+\input{sections/introduction}
+\input{sections/related-work}
+\input{sections/methodology}
+
+\IEEEtriggeratref{42}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}
