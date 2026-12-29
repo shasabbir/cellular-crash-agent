@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "study/final"))
 import policies
 from capacity import encode, label, menu, projection, restore_risk, state
 from controller import NOOP, Action, Controller, distance
-from learning import policy_x
+from learning import policy_x, score_menu
 from policies import LiveRestore, Matched
 
 TUNING = [(arm, k) for arm in ("V5", "MPC", "PPO", "rank") for k in (0.5, 1.0, 2.0)]
@@ -29,6 +29,24 @@ def measured(f, c):
             for u in f["users"]
         ],
     )
+
+
+class MatchedPort(policies.SchedulerMatched):
+    """Preserve the complete native rotation and rescue state machine at scale."""
+
+    def tick(self, frame):
+        if any(
+            self.c[k]
+            for k in (
+                "telemetry_delay_epochs",
+                "telemetry_drop_probability",
+                "action_delay_epochs",
+            )
+        ):
+            raise ValueError(
+                "Timing perturbations require the observation-safe adaptation"
+            )
+        return super().tick(measured(frame, self.c))
 
 
 def reversal(a, f, c, e):
@@ -93,6 +111,9 @@ class Extended(LiveRestore, Controller):
             and epoch - latest["epoch"] <= self.c["max_age_epochs"]
             and r["reason"]
             not in (
+                "verification_pending",
+                "retained",
+                "rollback_infeasible_or_unconfirmed",
                 "rollback_target_offline",
                 "rollback_unconfirmed",
                 "rollback_confirmed",
@@ -120,6 +141,7 @@ class Extended(LiveRestore, Controller):
                     r.update(ordinary_misses=misses)
                     if mean(x["unaffected"] for x in win[-3:]) < 0.10:
                         self.guard = None
+                        self.fair_active = None
                         self.action_pending = None
                         self.rescue = False
                         a = Action("priority", target, value=old)
@@ -250,57 +272,13 @@ class Extended(LiveRestore, Controller):
             p[0] = min(1.0, max(0.0, p[0] + c["forecast_bias"]))
             y, trees, support, drift = self.model.evaluate(x, z, kinds, p)
             r.update(mechanism_prob=p[2:], drift=drift, screen=[])
-            scores = []
-            duration = c["epoch_ms"] / 1000
-            for i, a in enumerate(actions):
-                m = (
-                    0
-                    if self.name == "point"
-                    else self.model.pooled
-                    if self.name == "pooled"
-                    else self.model.buffer.get(kinds[i], 2)
-                )
-                gain = y[i, 0] - y[0, 0]
-                loss = y[0, 1] - y[i, 1]
-                # Pessimistic continuation after four measured epochs, with shrinkage to no-op.
-                d = duration * (
-                    4 * (1 - trees[:, i, 0])
-                    + 44 * (1 - (0.25 * trees[:, i, 3] + 0.75 * trees[:, 0, 3]))
-                )
-                from inference import tail as fractional_tail
-
-                tail = float(fractional_tail(d))
-                restore = 0 if self.name == "no-restore" else 0.4 * (risks[i] + y[i, 2])
-                score = -(
-                    d.mean()
-                    + 2 * max(0, 0.1 - y[i, 1])
-                    + 0.05 * (i > 0)
-                    + restore
-                    + (0 if self.name == "neutral" else weight * tail)
-                )
-                ok = bool(
-                    i == 0
-                    or (
-                        support[i]
-                        and gain - m >= c["min_gain"]
-                        and loss + m <= c["loss_limit"]
-                    )
-                )
-                if i and label(a) in ("rotation", "debt") and y[i, 1] < 0.1:
-                    ok = False
-                scores.append(float(score) if ok else -1e6)
-                r["screen"].append(
-                    dict(
-                        action=asdict(a),
-                        gain=float(gain),
-                        loss=float(loss),
-                        margin=m,
-                        supported=support[i],
-                        allowed=ok,
-                        tail=float(tail),
-                        restore_risk=float(risks[i]),
-                    )
-                )
+            scores, screen = score_menu(
+                self.model, y, trees, support, kinds, risks, self.name, weight, c
+            )
+            r["screen"] = [
+                dict(row, action=asdict(a))
+                for row, a in zip(screen, actions, strict=True)
+            ]
         i = int(np.argmax(scores))
         r.update(
             horizon=c["horizon"],
@@ -342,6 +320,15 @@ def policy(arm, c, e, legacy, twin, weights):
     if arm == "B2M":
         if c["cells"] == 3 and not c["profile"] and c["epochs"] == 80:
             return policies.factory(arm, c, e, legacy)
+        if not any(
+            c[k]
+            for k in (
+                "telemetry_delay_epochs",
+                "telemetry_drop_probability",
+                "action_delay_epochs",
+            )
+        ):
+            return MatchedPort("B2", c, e, policies.ForecastOnly(legacy))
         return Extended(arm, c, e, policies.ForecastOnly(legacy))
     if arm.startswith("tune-"):
         arm, weight = TUNING[int(arm[5:])]

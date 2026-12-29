@@ -1,0 +1,26 @@
+{
+  "utc": "2026-12-29T08:37:35.094404+00:00",
+  "study": "v5",
+  "checkpoint": "03-implementation",
+  "design_sha256": "3eb7158d2d2ed86f779803f1c623e7a441ef85c92853848dae3749b5a758e599",
+  "completed": [
+    "00-baseline",
+    "01-design",
+    "01-cpu",
+    "02-offline",
+    "03-implementation"
+  ],
+  "next": "Fresh Ubuntu restore and v5 build, then verify locally before a separately authorized pilot.",
+  "v5_launches": 0,
+  "simulation_authorized": false,
+  "protocol_frozen": false,
+  "original_results": "results/delivery.json",
+  "checkpoint_sha256": "b4097934b920b311b83a713fe835c9065808848e3f9261b7872a57e6624ee1f1",
+  "target_profile": "extension/cpu-profile.json",
+  "restore": "bash extension/i9.sh full",
+  "target_verified": false,
+  "planned_jobs": 3778,
+  "provisional_seeds_per_family": 140,
+  "instructions": "extension/v5/NEW-PC.md",
+  "preview": "python extension/v5/pipeline.py run pilot3-16 --workers 16"
+}

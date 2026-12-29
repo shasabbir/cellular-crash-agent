@@ -22,12 +22,20 @@ def check():
     current=read(cp/'current.json')
     release=read(cp/'03-implementation.json')
     offline=read(cp/'02-offline.json')
-    require(current['checkpoint']=='03-implementation' and current['checkpoint_sha256']==digest(cp/'03-implementation.json'),'implementation identity')
+    audit=read(cp/'03a-handoff.json')
+    archived=cp/'implementation-03'
+    old_pointer=read(archived/'current.json')
+    require(old_pointer['checkpoint']=='03-implementation' and old_pointer['checkpoint_sha256']==digest(cp/'03-implementation.json'),'implementation identity')
+    require(current['checkpoint']=='03a-handoff' and current['checkpoint_sha256']==digest(cp/'03a-handoff.json'),'handoff identity')
+    require(audit['previous_sha256']==digest(archived/'current.json'),'implementation pointer')
+    require(audit['v5_launches']==0 and audit['planned_counts']==release['planned_counts'],'audit scope')
     require(current['simulation_authorized'] is False and current['v5_launches']==0 and current['protocol_frozen'] is False,'pre-pilot state')
     require(release['previous_sha256']==digest(cp/'02-offline.json') and offline['previous_sha256']==digest(cp/'cpu-01/current.json'),'checkpoint chain')
-    for manifest in (offline,release):
+    for manifest in (offline,release,audit):
         for name,h in manifest['files'].items():
             path=root/name
+            if manifest is release and (archived/path.name).is_file():
+                path=archived/path.name
             value=hashlib.sha256(path.read_text(encoding='utf8').encode()).hexdigest() if name=='PLAN.md' else digest(path)
             require(value==h,name)
     handoff=read(cp/'01-cpu.json')

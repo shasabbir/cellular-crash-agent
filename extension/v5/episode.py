@@ -7,7 +7,7 @@ from statistics import mean
 
 from design import DEV, LEGACY, PILOTS, fingerprint, read, require, save, scenario
 import run
-from capacity import NOOP, Action, encode, label, menu, state
+from capacity import NOOP, Action, encode, label, menu, state, restore_risk
 from learning import load
 from models import Models
 from policy import policies, policy
@@ -28,6 +28,32 @@ def paired(first, other):
             return i + 1
         require(d1["execution"] == d2["execution"], ("ack mismatch", i + 1))
     return None
+
+
+def observed_changes(frames, decisions, window):
+    """An ACK alone does not establish that the commanded state took effect."""
+    seen = []
+    for d in decisions:
+        ack = d["execution"]
+        if ack["verb"] != "apply" or ack["status"] not in ("confirmed", "scheduled"):
+            continue
+        a = Action(**d["action"])
+        t = d["epoch"]
+        for f in frames[t : t + window]:
+            cell = f["cells"][a.target]
+            if not cell["online"]:
+                continue
+            if a.kind == "handover":
+                u = f["users"][a.subject]
+                ok = u["connected"] and u["cell"] == a.target
+            elif a.kind == "power":
+                ok = cell["power_dbm"] == ack["before"] + a.value
+            else:
+                ok = cell["priority"] == a.value
+            if ok:
+                seen.append(label(a))
+                break
+    return seen
 
 
 def endpoints(frames, decisions, c, e, folder):
@@ -58,6 +84,18 @@ def endpoints(frames, decisions, c, e, folder):
             )
             worst = max(worst, gaps[u["id"]])
     m.update(
+        observed_changes=len(observed_changes(frames, decisions, c["verify_epochs"])),
+        six_epoch_gap=worst >= 6,
+        deadline_overruns=sum(
+            d["decision_ns"] > 1e6 * c["epoch_ms"] for d in decisions
+        ),
+        below_floor_05=sum((x["unaffected"] or 0) < 0.05 for x in f),
+        below_floor_10=sum((x["unaffected"] or 0) < 0.10 for x in f),
+        below_floor_20=sum((x["unaffected"] or 0) < 0.20 for x in f),
+        four_epoch_floor_shortfall=mean(
+            max(0, 0.1 - mean(x["unaffected"] or 0 for x in f[i : i + 4]))
+            for i in range(len(f) - 3)
+        ),
         extended_window=len(f),
         extended_deficit=0.5 * sum(1 - (x["critical"] or 0) for x in f),
         relapse=recovered is not None and not all(a[recovered + 3 :]),
@@ -173,6 +211,7 @@ def bundle(binary, c, e, j, folder, cp, seal, twin):
                     x=x,
                     z=encode(a, f, e),
                     prob=prob,
+                    restore_risk=restore_risk(a, f, c),
                     kind=label(a),
                     action=asdict(a),
                     ack=ack,
@@ -342,6 +381,7 @@ def execute(j, folder, binary, seal, artifact, weights):
                 )
             summary = dict(
                 restart_checked=interrupted is not None,
+                observed=observed_changes(f, d, c["verify_epochs"]),
                 digest=fingerprint([f, [(cmd(r), r["execution"]) for r in d]]),
                 applied=[
                     label(Action(**r["action"]))

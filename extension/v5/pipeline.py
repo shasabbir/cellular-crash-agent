@@ -46,7 +46,7 @@ from design import (
     sha,
 )
 from inference import coverage, inference, power, tail
-from evidence import audit_job, label_audit
+from evidence import audit_job, label_audit, check_schedule
 from learning import diagnostics, fit, load, persist
 
 ORDER = PILOTS + DEV + ["tune", "validation"]
@@ -220,6 +220,8 @@ def worker(root, j, seal, artifact, weights):
         group=j["group"],
         artifact=artifact[1] if artifact else None,
         weights=weights,
+        device="cpu",
+        vram_bytes=None,
     )
     save(p / "started.json", dict(info, config=j))
     heartbeat = threading.Thread(
@@ -332,7 +334,14 @@ def training(root, jobs, stage):
             out / "model.pkl",
             read(root / "stages/calibrate.json")["outputs"]["training/model.pkl"],
         )
-        save(root / "diagnostics.json", diagnostics(model, gather(["diagnostic"])))
+        save(
+            root / "diagnostics.json",
+            diagnostics(
+                model,
+                gather(["diagnostic"]),
+                read(out / "tuning.json")["weights"]["V5"],
+            ),
+        )
 
 
 def pilot_audit(root, stage, group):
@@ -341,7 +350,10 @@ def pilot_audit(root, stage, group):
     for j in group:
         s = read(folder(root, j) / "summary.json")
         pairs[j["seed"]].append(s["digest"])
-        observed.update(s["applied"])
+        from design import scenario
+
+        check_schedule(folder(root, j) / "pilot", *scenario(j))
+        observed.update(s["observed"])
         if stage == "pilot3-16" and j["index"] == 0:
             require(s["restart_checked"], "restart test absent")
         if j["case"] == "power":
@@ -596,6 +608,11 @@ def run_batch(root, jobs, seal, batch, workers):
                 jobs_per_hour=(len(done) - start_count) * 3600 / max(elapsed, 0.001),
             )
             save(epoch / "progress.json", progress)
+            # Keep progress generations in addition to per-seed completion receipts.
+            for step in range(1, 11):
+                snap = epoch / f"progress-{10 * step:03d}.json"
+                if len(done) * 10 >= step * len(group) and not snap.exists():
+                    save(snap, dict(progress, receipts=done, seal=seal))
             print(progress["utc"], batch, len(done), "/", len(group), flush=True)
     for stage in stages:
         output = root / "stages" / (stage + ".json")
@@ -714,7 +731,7 @@ def main():
     launch.add_argument("--workers", type=int, required=True)
     launch.add_argument("--execute", action="store_true")
     launch.add_argument("--freeze-sha256")
-    sub.add_parser("status")
+    sub.add_parser("status").add_argument("--verify", action="store_true")
     sub.add_parser("audit")
     sub.add_parser("freeze").add_argument("review", type=Path)
     a = ap.parse_args()
@@ -722,7 +739,7 @@ def main():
     root = ROOT / "runs/v5" / a.id
     if a.verb == "prepare":
         root.mkdir(parents=True, exist_ok=True)
-    if a.verb == "status":
+    if a.verb == "status" and not a.verify:
         print(read(root / "design.json")["seal"])
         for stage in ORDER + TEST:
             print(
@@ -739,6 +756,25 @@ def main():
             return prepare(root, a.n, a.revision)
         seal = design_id(root)
         jobs = read(root / "jobs.json")
+        if a.verb == "status":
+            sealed = [
+                s for s in ORDER + TEST if (root / "stages" / (s + ".json")).exists()
+            ]
+            validate_chain(root, sealed, jobs, seal, True)
+            if (root / "freeze.json").exists():
+                frozen(root, jobs, seal)
+            verified = sum(
+                j["stage"] in sealed or receipt(root, j, seal) is not None for j in jobs
+            )
+            print(
+                "Verified",
+                verified,
+                "receipts and",
+                len(sealed),
+                "stage seals against",
+                seal,
+            )
+            return
         if a.verb == "freeze":
             return freeze(root, jobs, seal, a.review)
         if a.verb == "audit":

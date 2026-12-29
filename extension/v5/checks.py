@@ -42,6 +42,11 @@ class Offline(unittest.TestCase):
 
     def test_matrix(self):
         j = registry(self.jobs)
+        import gzip, json
+        from design import V5
+
+        with gzip.open(V5 / "matrix.json.gz", "rt") as source:
+            self.assertEqual(j, json.load(source))
         self.assertEqual(len(j), 3778)
         self.assertEqual(len(matrix(180)), 4058)
         self.assertEqual(
@@ -89,6 +94,28 @@ class Offline(unittest.TestCase):
                 self.assertEqual((v, vars(a) if v != "none" else None), cmd(d))
                 ctrl.acknowledge(f["epoch"], v, a, x["status"], x["before"], x["after"])
 
+    def test_b2m_port_full_archive(self):
+        # Exercise the actual transfer code, bypassing the nominal factory shortcut.
+        from policy import MatchedPort
+
+        folders = sorted((ROOT / "runs/final-campaign/nominal").glob("*/B2M"))
+        self.assertEqual(len(folders), 350)
+        for p in folders:
+            c = dict(read(p / "config.json"), profile="transfer-check")
+            e = read(p / "exogenous.json")
+            ctrl = policy("B2M", c, e, self.legacy, None, {})
+            self.assertIsInstance(ctrl, MatchedPort)
+            frames = run.read_rows(p / "telemetry.jsonl")
+            self.assertEqual(len(frames), c["epochs"])
+            for f, d in zip(frames, run.read_rows(p / "decisions.jsonl"), strict=True):
+                v, a, r = ctrl.tick(f)
+                self.assertEqual(
+                    (v, vars(a) if v != "none" else None), cmd(d), (p, f["epoch"])
+                )
+                self.assertEqual(r["reason"], d["reason"], (p, f["epoch"]))
+                x = d["execution"]
+                ctrl.acknowledge(f["epoch"], v, a, x["status"], x["before"], x["after"])
+
     def test_replay(self):
         none = dict(execution=dict(verb="none"))
         self.assertIsNone(paired(([1], [none]), ([1], [none])))
@@ -97,6 +124,55 @@ class Offline(unittest.TestCase):
         self.assertEqual(
             paired(([1], [none]), ([1], [dict(execution=dict(verb="apply"))])), 1
         )
+
+    def test_scheduled_is_not_observed(self):
+        from episode import observed_changes
+
+        command = dict(
+            epoch=1,
+            action=dict(kind="handover", subject=0, target=1),
+            execution=dict(verb="apply", status="scheduled"),
+        )
+
+        def frame(b):
+            return dict(
+                cells=[{}, dict(online=True)], users=[dict(cell=b, connected=1)]
+            )
+
+        self.assertEqual(observed_changes([frame(0), frame(0)], [command], 3), [])
+        self.assertEqual(
+            observed_changes([frame(0), frame(1)], [command], 3), ["handover"]
+        )
+
+    def test_events_and_floor(self):
+        from evidence import check_schedule
+        from learning import score_menu
+        from types import SimpleNamespace
+
+        e = read(self.folder / "exogenous.json")
+        check_schedule(self.folder, self.c, e)
+        with self.assertRaises(ValueError):
+            check_schedule(self.folder, self.c, dict(e, events=[]))
+        y = np.array([[0.3, 0.12, 0.0, 0.3], [0.9, 0.09, 0.0, 0.9]])
+        model = SimpleNamespace(buffer={"debt": 0.01})
+
+        def screen():
+            return score_menu(
+                model,
+                y,
+                np.repeat(y[None, :, :], 32, axis=0),
+                [True, True],
+                ["noop", "debt"],
+                [0, 0],
+                "V5",
+                1,
+                self.c,
+            )
+
+        self.assertFalse(screen()[1][1]["allowed"])
+        y[1, 1] = 0.15
+        self.assertTrue(screen()[1][1]["allowed"])
+        self.assertEqual(np.argmax(screen()[0]), 1)
 
     def test_stats(self):
         x = np.array([1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0])
@@ -123,6 +199,7 @@ class Offline(unittest.TestCase):
                     z=encode(a, obs.latest(), self.e),
                     kind=label(a),
                     prob=1,
+                    restore_risk=0.0,
                     split=split,
                     group=split + str(i),
                     pair=split + str(i),
@@ -238,6 +315,44 @@ class Offline(unittest.TestCase):
                 pipeline.receipt(root, j, "a")
             with self.assertRaises(FileNotFoundError):
                 pipeline.frozen(root, self.jobs, "a")
+
+    def test_backup_roundtrip(self):
+        from backup import export
+        from design import ROOT
+        import tarfile
+
+        j = self.jobs[0]
+        with tempfile.TemporaryDirectory(dir=ROOT / ".work") as td:
+            base = Path(td)
+            root = base / "campaign"
+            p = pipeline.folder(root, j)
+            save(p / "record", j)
+            save(root / "jobs.json", [j])
+            meta = {"jobs": sha(root / "jobs.json")}
+            seal = fingerprint(meta)
+            save(root / "design.json", dict(seal=seal, inputs=meta))
+            r = dict(
+                job=fingerprint(j),
+                seal=seal,
+                exit_code=0,
+                files={"record": sha(p / "record")},
+            )
+            r["digest"] = fingerprint(r)
+            save(p / "complete.json", r)
+            s = dict(
+                seal=seal, stage=j["stage"], outputs={}, receipts={j["id"]: r["digest"]}
+            )
+            s["checksum"] = fingerprint(s)
+            save(root / "stages" / (j["stage"] + ".json"), s)
+            save(root / "logs" / "fixture.json", {})
+            dest = base / "fixture.tar.gz"
+            export(root, j["stage"], dest)
+            self.assertEqual(read(str(dest) + ".json")["sha256"], sha(dest))
+            with tarfile.open(dest) as archive:
+                archive.extractall(base / "restore", filter="data")
+            pipeline.validate_chain(
+                base / "restore" / root.relative_to(ROOT), [j["stage"]], [j], seal, True
+            )
 
 
 if __name__ == "__main__":

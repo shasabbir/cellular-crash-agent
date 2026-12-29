@@ -1,6 +1,8 @@
 # Project continuation plan | Extended 5G recovery study (v5)
 
-**Resume from 03 implementation, before the first v5 pilot.** Use the [new CPU workstation instructions](extension/v5/NEW-PC.md), [method details](extension/v5/METHODS.md), [E0 report](extension/v5/e0/README.md) and [current checkpoint](extension/checkpoints/current.json). E0 reproduced the archived analysis. The build, synthetic fixtures and offline preparation passed on the source host. No ns-3 run, live benchmark, v5 data fit, qualification or held-out evaluation has occurred. First complete the fresh Linux restore, CPU build and dry preparation. All live commands require separate authorization.
+**Resume from [03a handoff audit](extension/checkpoints/03a-handoff.json), before the first v5 pilot.** The [transfer audit](extension/v5/HANDOFF-AUDIT.md) records corrections and remaining evidence gates. Checkpoint 03 is preserved. The proposed sample sizes and the existing results are unchanged.
+
+**New PC setup** — Use the [new CPU workstation instructions](extension/v5/NEW-PC.md), [method details](extension/v5/METHODS.md), [E0 report](extension/v5/e0/README.md) and [current checkpoint](extension/checkpoints/current.json). E0 reproduced the archived analysis. The build, synthetic fixtures and offline preparation passed on the source host. No ns-3 run, live benchmark, v5 data fit, qualification or held-out evaluation has occurred. First complete the fresh Linux restore, CPU build and dry preparation. All live commands require separate authorization.
 
 **Implementation record** — [Checkpoint 02](extension/checkpoints/02-offline.json) records the exploratory audit. [Checkpoint 03](extension/checkpoints/03-implementation.json) covers the build, control, learning, staged workflow, statistical gates and audits. The matrix is generated deterministically on the new host and bound to its binary. The previous 01-cpu handoff is preserved at tag `i9-cpu-handoff-01`. Use the new guide for execution. The post-measurement deliverables and empirical release decisions remain pending.
 
@@ -173,6 +175,7 @@ The 32-worker line is an optimistic sensitivity test. Select concurrency using m
 | 01 CPU handoff | [Linked checkpoint](extension/checkpoints/01-cpu.json), profile, CPU budget and restore tools | Preserved |
 | 02 offline evidence | Reanalysis, subgroup diagnostics, novelty matrix, failure ledger | Verify old hashes and claims |
 | 03 implementation | Source and build IDs, dependencies, deterministic tests, geometry, controller ports and solver | Tests pass before pilot |
+| 03a handoff | Full archive restoration, B2M transfer check, sampled-menu scoring, receipt audit and isolated dependencies | Rebuild and prepare on the new PC |
 | 04 pilots | Per-topology speed, memory, I/O, replay results, selected caps and forecast | Resolve divergence and resource issues |
 | 05 data | Registry, partition checks, included and skipped branches, labels, telemetry and dataset hashes | Immutable split and cohort audit |
 | 06 model and validation | Fit histories, optimizer/RNG states, thresholds, calibration, selected baselines, validation report and revised power | No parameter changes after freeze |

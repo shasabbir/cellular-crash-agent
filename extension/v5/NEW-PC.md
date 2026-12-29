@@ -1,6 +1,6 @@
 # Start v5 on the i9-14900KF with 64 GB RAM
 
-Resume at checkpoint **03 implementation**, before the first v5 pilot. No v5 trajectories are distributed. The 3,778-job allocation is provisional until independent validation. Use a fresh Linux filesystem. Do not copy an old WSL image, virtual environment, model server or compiled simulator. The CPU-only build targets Ubuntu 24.04 x86-64 with Python 3.12 and GCC 14. No graphics or cloud runtime is needed for computation. A KF host needs separate display hardware for a local screen or verified headless access.
+Resume at checkpoint **03a handoff audit**, before the first v5 pilot. No v5 trajectories are distributed. The 3,778-job allocation is provisional until independent validation. Use a fresh Linux filesystem. Do not copy an old WSL image, virtual environment, model server or compiled simulator. The CPU-only build targets Ubuntu 24.04 x86-64 with Python 3.12 and GCC 14. No graphics or cloud runtime is needed for computation. A KF host needs separate display hardware for a local screen or verified headless access.
 
 ## 1. Install and restore
 
@@ -10,13 +10,13 @@ If using Windows, install Ubuntu 24.04 in WSL2 first. See [the CPU guide](../I9-
 sudo apt update
 sudo apt install -y git ca-certificates python3 python3-venv python3-dev python3-numpy build-essential g++-14 cmake ninja-build pkg-config libeigen3-dev libsqlite3-dev time patch
 cd ~
-git clone --branch v5-cpu-prepilot-03 https://github.com/shasabbir/cellular-crash-agent.git cellular-v5
+git clone --branch v5-cpu-prepilot-03a https://github.com/shasabbir/cellular-crash-agent.git cellular-v5
 cd ~/cellular-v5
 git switch -c research/v5-cpu
 bash extension/i9.sh full
-python3 -m venv --system-site-packages .work/cpu-env
+python3 -m venv .work/cpu-env
 source .work/cpu-env/bin/activate
-python -m pip install -r study/requirements.txt
+python -m pip install --only-binary=:all: -r extension/v5/requirements.txt
 python -m pip check
 python -m pip freeze > .work/v5-environment.txt
 ```
@@ -31,6 +31,7 @@ source .work/cpu-env/bin/activate
 BUILD_JOBS=4 bash extension/v5/build.sh
 python extension/v5/checks.py
 python extension/v5/pipeline.py prepare
+python extension/v5/pipeline.py status --verify
 python extension/v5/pipeline.py status
 python extension/v5/pipeline.py run pilot3-16 --workers 16
 python extension/v5/timing.py --workers 24
@@ -38,7 +39,7 @@ python extension/v5/timing.py --workers 24
 
 All commands above are offline checks or setup. The last run command prints **Preview only**. Tests disable both ns-3 launch paths, check saved decisions and use fixed training fixtures. The build fetches the pinned ns-3 and NR trees and applies the original patches and the separate v5 adapter patch. Its output is under `~/.local/share/cellular-v5-protocol` and `.work/v5-build/`. The old i9 build command compiles v4 only.
 
-Preparation creates a machine-specific design seal and seed registry in `runs/v5/cpu01/`. Check that all stages have zero completions before the first launch. Save the printed seal. Prepare once per protocol. To change allocation before a campaign use a new ID and unused revision, for example `python extension/v5/pipeline.py --id cpu02 prepare --n 180 --revision 1`. Put the same global ID option before every subcommand. Never reuse a revision for independently redrawn validation or test groups.
+Preparation creates a machine-specific design seal and seed registry in `runs/v5/cpu01/`. Check that all stages have zero completions before the first launch. Save the printed seal on a second disk, together with the local design and jobs JSON files. The [audit](HANDOFF-AUDIT.md) explains which files are historical. Prepare once per protocol. To change allocation before a campaign use a new ID and unused revision, for example `python extension/v5/pipeline.py --id cpu02 prepare --n 180 --revision 1`. Put the same global ID option before every subcommand. Never reuse a revision for independently redrawn validation or test groups.
 
 ## 3. First simulation command, only after authorization
 
@@ -71,9 +72,9 @@ Use the highest stable throughput per topology, favoring the smaller count withi
 
 ## 5. Interruptions, checksums and backups
 
-- After power loss, reopen Ubuntu, go to `~/cellular-v5`, activate the environment, run `python extension/check.py` and `python extension/v5/pipeline.py status`. Verify that the previous parent and all workers have exited. Repeat the **same authorized stage command** with unchanged inputs. Never repeat installation, checkout, prepare or compilation just to resume.
+- After power loss, reopen Ubuntu, go to `~/cellular-v5`, activate the environment, run `python extension/check.py` and `python extension/v5/pipeline.py status`. Verify that the previous parent and all workers have exited. Then run `python extension/v5/pipeline.py status --verify` to check design, artifacts and file hashes including completed jobs in unsealed stages. A plain status is only an inventory. Repeat the **same authorized stage command** with unchanged inputs. Never repeat installation, checkout, prepare or compilation just to resume.
 - The exclusive lease prevents a simultaneous launcher on the same local filesystem. A job is complete only after its receipt and all referenced hashes verify. Interrupted job directories move to `attempts/`. That entire matched seed restarts. The system does not serialize a live ns-3 process across power loss. Actor training resumes from a saved epoch. The tree ensemble can refit from verified inputs. A changed binary, source, model or damaged receipt must be investigated.
-- Check the timestamped `logs/`, per-seed `heartbeat.json`, simulator output, commands, telemetry, `summary.json` and `complete.json`. RSS is sampled and sums processes including shared pages. It can miss short peaks. Simulator and controller high-water marks are separate. The Python worker high-water mark can cover previous jobs in that process.
+- Check the timestamped `logs/` including the 10% progress snapshots, per-seed `heartbeat.json`, simulator output, commands, telemetry, `summary.json` and `complete.json`. RSS is sampled and sums processes including shared pages. It can miss short peaks. Simulator and controller high-water marks are separate. The Python worker high-water mark can cover previous jobs in that process.
 - After a stage seals and the launcher exits, export to a real second disk. Example after mounting a backup volume at /media/backup with write access, run `python extension/v5/backup.py pilot3-16 /media/backup/cpu01-pilot3-16.tar.gz`. Keep both archive and adjacent SHA-256 JSON. This verifies contents against disk. Retain each completed stage and test recovery into a separate checkout. Archive members use paths relative to the project. Check the archive hash before extraction. Only load trusted local training artifacts. Git ignores new raw runs and environments.
 
 ## 6. Freeze and evaluation

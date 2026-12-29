@@ -16,12 +16,23 @@ def critical_deficit(f):
     return sum(1 - (x["critical"] or 0) for x in f) * 0.5
 
 
+def check_schedule(p, c, e):
+    actual = [
+        (r["time_ms"], r["kind"], r["cell"], r["value"])
+        for r in rows(p / "events.jsonl")
+        if r["kind"] != "battery_empty"
+    ]
+    expected = [(t * c["epoch_ms"], k, b, v) for t, k, b, v in e["events"]]
+    require(actual == expected, ("exogenous event mismatch", p, actual, expected))
+
+
 def check_arm(j, folder, arm, seal):
     p = folder / arm
     f = rows(p / "telemetry.jsonl")
     d = rows(p / "decisions.jsonl")
     m = read(p / "manifest.json")
     c, e = scenario(j)
+    check_schedule(p, c, e)
     require(
         m["protocol_id"] == seal
         and m["episode_id"] == e["episode_id"]
@@ -93,6 +104,8 @@ def audit_job(j, folder, seal, s):
 
 
 def label_audit(j, folder):
+    c, e = scenario(j)
+    check_schedule(folder / "anchor", c, e)
     saved = read(folder / "labels.json")
     anchor = rows(folder / "anchor/telemetry.jsonl")
     indexes = defaultdict(int)

@@ -336,7 +336,65 @@ class Twin:
         )
 
 
-def diagnostics(model, rows):
+def score_menu(model, y, trees, support, kinds, risks, arm, weight, c):
+    """Single scoring rule for policy execution and independent sampled-menu audits."""
+    from inference import tail
+
+    scores, screen = [], []
+    for i, kind in enumerate(kinds):
+        m = (
+            0
+            if arm == "point"
+            else model.pooled
+            if arm == "pooled"
+            else model.buffer.get(kind, 2)
+        )
+        gain = y[i, 0] - y[0, 0]
+        loss = y[0, 1] - y[i, 1]
+        d = (
+            c["epoch_ms"]
+            / 1000
+            * (
+                4 * (1 - trees[:, i, 0])
+                + 44 * (1 - (0.25 * trees[:, i, 3] + 0.75 * trees[:, 0, 3]))
+            )
+        )
+        risk_tail = float(tail(d))
+        restore = 0 if arm == "no-restore" else 0.4 * (risks[i] + y[i, 2])
+        score = -(
+            d.mean()
+            + 2 * max(0, 0.1 - y[i, 1])
+            + 0.05 * (i > 0)
+            + restore
+            + (0 if arm == "neutral" else weight * risk_tail)
+        )
+        eligible = bool(
+            support[i] and (kind not in ("rotation", "debt") or y[i, 1] >= 0.1)
+        )
+        ok = bool(
+            i == 0
+            or (eligible and gain - m >= c["min_gain"] and loss + m <= c["loss_limit"])
+        )
+        scores.append(float(score) if ok else -1e6)
+        screen.append(
+            dict(
+                gain=float(gain),
+                loss=float(loss),
+                margin=m,
+                supported=bool(support[i]),
+                eligible=eligible,
+                allowed=ok,
+                tail=risk_tail,
+                restore_risk=float(risks[i]),
+            )
+        )
+    return scores, screen
+
+
+def diagnostics(model, rows, weight=1.0):
+    from design import BASE
+
+    c = read(BASE)
     errors = []
     regrets = []
     admit = []
@@ -350,27 +408,32 @@ def diagnostics(model, rows):
     for g in unpack(rows):
         groups.add(g[0]["group"])
         history[str(g[0].get("attempts", 0))] += 1
-        y, _, support, drift = model.evaluate(
+        y, trees, support, drift = model.evaluate(
             g[0]["x"], [r["z"] for r in g], [r["kind"] for r in g]
         )
         risks.append((model.forecast(g[0]["x"])[0], g[0]["forecast"][0]))
-        regrets.append(
-            max(reward(r) for r in g) - reward(g[np.argmax(y[:, 0] + 0.2 * y[:, 1])])
+        scores, screen = score_menu(
+            model,
+            y,
+            trees,
+            support,
+            [r["kind"] for r in g],
+            [r["restore_risk"] for r in g],
+            "V5",
+            weight,
+            c,
         )
+        regrets.append(max(reward(r) for r in g) - reward(g[int(np.argmax(scores))]))
         for i, r in enumerate(g[1:], 1):
-            m = model.buffer.get(r["kind"], 2)
-            gate = (
-                support[i]
-                and y[i, 0] - y[0, 0] - m >= 0.05
-                and y[0, 1] - y[i, 1] + m <= 0.1
-            )
+            m = screen[i]["margin"]
+            gate = screen[i]["allowed"]
             good = qualifies(g[0], r)
             continuation.append(abs(y[i, 3] - r["outcome"][3]))
             for multiplier in [0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5]:
                 a = (
-                    support[i]
-                    and y[i, 0] - y[0, 0] - m * multiplier >= 0.05
-                    and y[0, 1] - y[i, 1] + m * multiplier <= 0.1
+                    screen[i]["eligible"]
+                    and y[i, 0] - y[0, 0] - m * multiplier >= c["min_gain"]
+                    and y[0, 1] - y[i, 1] + m * multiplier <= c["loss_limit"]
                 )
                 curve[str(multiplier)].append((bool(a), bool(good)))
             if gate:
@@ -417,6 +480,9 @@ def diagnostics(model, rows):
             for b in [[y for x, y in risks if min(9, int(x * 10)) == i]]
         ],
         critical_mae=float(np.mean(errors)),
+        risk_weight=weight,
+        menus=len(regrets),
+        claim_withdrawn=bound(len(groups), len(false)) > 0.10,
         sampled_menu_regret=float(np.mean(regrets)),
     )
 
