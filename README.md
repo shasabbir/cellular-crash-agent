@@ -1,5 +1,7 @@
 # 5G cellular disaster recovery
 
+**Continuing on a new computer?** Start with the [HP Omen setup and recovery guide](extension/HP-OMEN.md). It covers a verified restore, the optional Linux build and [Colab analysis](extension/colab-check.ipynb). The [v5 plan](PLAN.md) and [resume checkpoint](extension/checkpoints/current.json) start at E0. The campaign below is the preserved v4/v4r study.
+
 [IEEE Transactions manuscript](paper/manuscript.pdf) · [Editable paper](paper/manuscript-source.zip) · [Nominal report](results/nominal-report.md) · [Complete record ledger](results/records.csv) · [Archive index](evidence/index.json)
 
 We evaluated a calibrated, action-conditioned digital twin against strict critical priority (B2) and a scheduler-matched heuristic (B2M). On 300 disruptions the proposed controller reduced critical deficit by 0.342 equivalent seconds and improved ordinary service by 6.33 percentage points against B2. It passed the prespecified joint test against B2. The corresponding critical effect against B2M was uncertain. Omitting backhaul reversed both mean critical differences. The exploratory language-model comparison found little change in commands or average deficit. These findings are conditional on the simulated stress mix.
