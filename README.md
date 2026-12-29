@@ -1,6 +1,6 @@
 # 5G cellular disaster recovery
 
-**New primary workstation — i9-14900KF, 64 GB, CPU only.** Use the [setup and recovery guide](extension/I9-CPU.md) to restore the full study. The [v5 plan](PLAN.md) and [current checkpoint](extension/checkpoints/current.json) resume at E0. The [Omen guide](extension/HP-OMEN.md) and [Colab analysis](extension/colab-check.ipynb) remain optional. The completed campaign below is v4/v4r.
+**CPU-only v5 handoff** — Start with [NEW-PC.md](extension/v5/NEW-PC.md) for the i9-14900KF with 64 GB of RAM. [Checkpoint 03](extension/checkpoints/current.json) is ready for local compilation and engineering qualification. No v5 simulation has run. See the [plan](PLAN.md), [methods](extension/v5/METHODS.md) and [exploratory audit](extension/v5/e0/README.md). The study below is the original v4/v4r record.
 
 [IEEE Transactions manuscript](paper/manuscript.pdf) · [Editable paper](paper/manuscript-source.zip) · [Nominal report](results/nominal-report.md) · [Complete record ledger](results/records.csv) · [Archive index](evidence/index.json)
 

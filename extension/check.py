@@ -18,7 +18,18 @@ def require(condition,label):
 def check():
     old=read(cp/'00-baseline.json')
     design=read(cp/'01-design.json')
-    state=read(cp/'current.json')
+    state=read(cp/'cpu-01/current.json')
+    current=read(cp/'current.json')
+    release=read(cp/'03-implementation.json')
+    offline=read(cp/'02-offline.json')
+    require(current['checkpoint']=='03-implementation' and current['checkpoint_sha256']==digest(cp/'03-implementation.json'),'implementation identity')
+    require(current['simulation_authorized'] is False and current['v5_launches']==0 and current['protocol_frozen'] is False,'pre-pilot state')
+    require(release['previous_sha256']==digest(cp/'02-offline.json') and offline['previous_sha256']==digest(cp/'cpu-01/current.json'),'checkpoint chain')
+    for manifest in (offline,release):
+        for name,h in manifest['files'].items():
+            path=root/name
+            value=hashlib.sha256(path.read_text(encoding='utf8').encode()).hexdigest() if name=='PLAN.md' else digest(path)
+            require(value==h,name)
     handoff=read(cp/'01-cpu.json')
     prior=cp/'design-01'
     require(state['checkpoint']=='01-cpu' and state['checkpoint_sha256']==digest(cp/'01-cpu.json'),'CPU checkpoint identity')
@@ -41,7 +52,7 @@ def check():
         path=prior/Path(name).name if name in ('PLAN.md','extension/check.py') else root/name
         require(digest(path)==h,name)
     for name,h in handoff['inputs'].items():
-        path=root/name
+        path=cp/'cpu-01'/Path(name).name if name in ('PLAN.md','extension/check.py') else root/name
         value=hashlib.sha256(path.read_text(encoding='utf8').encode()).hexdigest() if name=='PLAN.md' else digest(path)
         require(value==h,name)
     require((root/'PLAN.md').read_text(encoding='utf8').endswith((root/old['plan_copy']).read_text(encoding='utf8')),'plan history')
@@ -72,5 +83,5 @@ def check():
                     for p in row['pilots']),'pilot capacity')
     require(forecasts[-1]['simulation_hours']==round(result['pooled_hours'],2),'24-worker agreement')
     require(not missing,'Restore archived checkpoint using python results/restore.py --groups readiness')
-    print('Verified v4 hashes, original design, i9 CPU handoff and full study budget. Next:',state['next'])
+    print('Verified legacy hashes, v5 design and CPU implementation. Next:',current['next'])
 if __name__=='__main__':check()

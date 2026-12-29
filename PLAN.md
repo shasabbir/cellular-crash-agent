@@ -1,6 +1,12 @@
 # Project continuation plan | Extended 5G recovery study (v5)
 
-**Current handoff — i9-14900KF, 64 GB, CPU only.** Start with [the new computer guide](extension/I9-CPU.md), [hardware profile](extension/cpu-profile.json) and [resume state](extension/checkpoints/current.json). The v5 design is complete. The next work is E0 offline reproduction and diagnosis. No v5 simulation, model training, pilot or held-out job has run. No launch is authorized by this handoff. The protocol remains open until independent validation.
+**Resume from 03 implementation, before the first v5 pilot.** Use the [new CPU workstation instructions](extension/v5/NEW-PC.md), [method details](extension/v5/METHODS.md), [E0 report](extension/v5/e0/README.md) and [current checkpoint](extension/checkpoints/current.json). E0 reproduced the archived analysis. The build, synthetic fixtures and offline preparation passed on the source host. No ns-3 run, live benchmark, v5 data fit, qualification or held-out evaluation has occurred. First complete the fresh Linux restore, CPU build and dry preparation. All live commands require separate authorization.
+
+**Implementation record** — [Checkpoint 02](extension/checkpoints/02-offline.json) records the exploratory audit. [Checkpoint 03](extension/checkpoints/03-implementation.json) covers the build, control, learning, staged workflow, statistical gates and audits. The matrix is generated deterministically on the new host and bound to its binary. The previous 01-cpu handoff is preserved at tag `i9-cpu-handoff-01`. Use the new guide for execution. The post-measurement deliverables and empirical release decisions remain pending.
+
+**Revised timing** — Use `python extension/v5/timing.py --workers 24` for v5 replay costs. Four checkpoints each fork no-op and up to five classes for eight or twelve epochs. The expected five-branch projection is 9.57 simulation days at 24 workers and 12.25 at 20 before CPU training. The 48 h training allowance and 19-site extrapolation remain unmeasured. Section 3 retains the earlier two-equivalent-run planning proxy. The measured stage forecast takes precedence.
+
+**Implementation decisions for review** — Engineering pilots include an intentional interruption and fresh prefix verification. The unseen schedule is synthetic. The debt scheduler is a bounded heuristic with no absolute service guarantee. MPC enumerates one move then holds. PPO uses terminal action menus, and the ensemble tail is a ranking surrogate. Confirm the approximations against the independent diagnostics before making claims. See the [method notes](extension/v5/METHODS.md) for calibration assumptions and scope.
 
 **Scope lock for the hardware change** — Retain the full E0–E6 design, 3,778 planned jobs, 140 provisional seeds per family, nine nominal policies, eight ablation arms, six stress profiles, longer runs, all three scales and the secondary v4r LLM evidence. Change concurrency or elapsed time if compute is scarce. Preserve the capacity proof, oracle menus, calibration, error checks, power reassessment, tuning budgets and fresh splits. The CPU profile adds no remote service, Colab usage, model server, new planner comparison or GPU dependency. A future fresh LLM comparison needs its own protocol, CPU latency measurements and budget.
 
@@ -158,13 +164,13 @@ The 32-worker line is an optimistic sensitivity test. Select concurrency using m
 
 ## 4. Persistent checkpoint and recovery contract
 
-**Always preserve completed work.** Before work or restart, read [current.json](extension/checkpoints/current.json) and run `python extension/check.py`. The check verifies the planning snapshot and old delivery. It does not implement or start v5. The existing v4 and v4r runners are historical.
+**Always preserve completed work.** Before work or restart, read [current.json](extension/checkpoints/current.json) and run `python extension/check.py`. The check verifies the historical delivery, planning snapshots and pre-pilot implementation. It starts no simulations. The existing v4 and v4r runners are historical.
 
 | Checkpoint | Required saved state | Resume condition |
 |---|---|---|
 | 00 baseline | Parent commit, original plan and hashes of delivered evidence | Complete |
 | 01 design | Original design and timing model, preserved at tag `omen-v5-design-01` | Complete |
-| 01 CPU handoff | [Linked checkpoint](extension/checkpoints/01-cpu.json), profile, CPU budget and restore tools | Verify on target, then begin E0 |
+| 01 CPU handoff | [Linked checkpoint](extension/checkpoints/01-cpu.json), profile, CPU budget and restore tools | Preserved |
 | 02 offline evidence | Reanalysis, subgroup diagnostics, novelty matrix, failure ledger | Verify old hashes and claims |
 | 03 implementation | Source and build IDs, dependencies, deterministic tests, geometry, controller ports and solver | Tests pass before pilot |
 | 04 pilots | Per-topology speed, memory, I/O, replay results, selected caps and forecast | Resolve divergence and resource issues |

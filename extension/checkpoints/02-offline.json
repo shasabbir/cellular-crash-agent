@@ -1,0 +1,14 @@
+{
+  "checkpoint": "02-offline",
+  "utc": "2026-12-29T08:37:35.094404+00:00",
+  "previous_sha256": "b02990bf04f12e655564b7d0a84f36225f6f284b33d4248c79a34cd63facad9b",
+  "source_commit": "e7c2a6f",
+  "scope": "Exploratory v4 evidence only",
+  "v5_launches": 0,
+  "files": {
+    "extension/v5/e0/audit.json": "3de980839c611c1bcce0d596d148862888a95926a3bd60a81be7d981c4a48368",
+    "extension/v5/e0/ecdf.csv": "e55a64a0224325253b8a41e2f4ff70ad817032b1632f43c04a2fcecc8768c9e7",
+    "extension/v5/e0/gate.csv": "945964f2aedd8ac998b57c1a31d73850f390cee948050e8ee3a210218c062135",
+    "extension/v5/e0/README.md": "5826f3b94b9ace2572f0a11625b9ad1c557ad5bf5612111a965d85f1a05ed2ae"
+  }
+}
