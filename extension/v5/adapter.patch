@@ -1,0 +1,219 @@
+--- a/study/disaster-study.cc
++++ b/study/disaster-study.cc
+@@ -8,6 +8,7 @@
+ #include "ns3/seq-ts-header.h"
+ 
+ #include <algorithm>
++#include <deque>
+ #include <cmath>
+ #include <fstream>
+ #include <iomanip>
+@@ -70,6 +71,9 @@
+     Time rsrpTime;
+     Ptr<NrUeRrc> rrc;
+     Ptr<Socket> sink;
++    Ptr<Socket> remoteSink;
++    std::deque<Ptr<Packet>> queue;
++    uint32_t dropped = 0, debt = 0, uplink = 0;
+ };
+ 
+ struct Event
+@@ -120,6 +124,8 @@
+     NetDeviceContainer m_gnbs, m_ues;
+     Ptr<NrHelper> m_nr;
+     Ptr<Socket> m_sender;
++    Ipv4Address m_remote;
++    bool m_mixed = false;
+     Ipv4InterfaceContainer m_addresses;
+     std::set<uint32_t> m_networkAddresses;
+     uint64_t m_checkedFrames = 0;
+@@ -132,7 +138,7 @@
+           m_bandwidth >> m_frequency >> m_power >> m_outagePower >> m_capacity >> m_baseW >>
+           m_efficiency >> m_maxPower >> m_maxUsers >> m_maxDistance >> m_reserve >>
+           m_delayCeiling >> cells >> users >> events >> m_channelCondition) ||
+-        cells < 3 || cells > 12 || users == 0 || users > 256 || events > 20 ||
++        cells < 3 || cells > 19 || users == 0 || users > 256 || events > 100 ||
+         !m_tickMs || !m_epochMs || !m_epochs || m_packetBytes < SeqTsHeader().GetSerializedSize() ||
+         (m_channelCondition != "LOS" && m_channelCondition != "NLOS" && m_channelCondition != "Default"))
+     {
+@@ -159,6 +165,7 @@
+     for (auto& event : m_events)
+     {
+         in >> event.epoch >> event.kind >> event.cell >> event.value;
++        if (event.kind == "mixed") m_mixed = true;
+         if (!in || (event.kind != "surge" &&
+                     (event.cell < 0 || static_cast<uint32_t>(event.cell) >= cells)))
+         {
+@@ -223,6 +230,7 @@
+     m_addresses = epc->AssignUeIpv4Address(m_ues);
+     auto udp = UdpSocketFactory::GetTypeId();
+     m_sender = Socket::CreateSocket(remote, udp);
++    m_remote = address;
+     const uint16_t port = 9000;
+     for (uint32_t i = 0; i < m_users.size(); ++i)
+     {
+@@ -241,6 +249,16 @@
+             throw std::runtime_error("Unable to bind the UE UDP receiver");
+         }
+         user.sink->SetRecvCallback(MakeCallback(&Study::Receive, this, i));
++        if (m_mixed)
++        {
++            Ipv4StaticRoutingHelper routing;
++            routing.GetStaticRouting(m_ueNodes.Get(i)->GetObject<Ipv4>())
++                ->SetDefaultRoute(epc->GetUeDefaultGatewayAddress(), 1);
++            user.remoteSink = Socket::CreateSocket(remote, udp);
++            if (user.remoteSink->Bind(InetSocketAddress(Ipv4Address::GetAny(), 9100+i)) != 0)
++                throw std::runtime_error("Unable to bind uplink sink");
++            user.remoteSink->SetRecvCallback(MakeCallback(&Study::Receive, this, i));
++        }
+         m_nr->AttachToGnb(dev, m_gnbs.Get(user.home));
+     }
+     // Initial association creates UE-side precoding searches. Assign after all
+@@ -323,7 +341,19 @@
+ void
+ Study::UpdateEvent(const Event& event)
+ {
+-    if (event.kind == "cell_off")
++    if (event.kind == "mixed")
++    {
++        // The traffic profile was set at initialization, including socket setup.
++    }
++    else if (event.kind == "restore_site")
++    {
++        auto& site = m_cells.at(event.cell);
++        site.online = true;
++        site.battery = -1;
++        site.backhaul = event.value;
++        site.phy->SetTxPower(m_power);
++    }
++    else if (event.kind == "cell_off")
+     {
+         DisableCell(event.cell);
+     }
+@@ -378,18 +408,35 @@
+     {
+         auto& user = m_users[i];
+         // Offered demand is independent of association, delivery and controller choices.
+-        const double multiplier = user.critical ? m_surge : 1.0;
++        // Periodic critical flow and 200 ms bursts in a one second cycle.
++        const bool burst = (Simulator::Now().GetMilliSeconds() + 53*i) % 1000 < 200;
++        const double multiplier = user.critical ? m_surge :
++            (m_mixed ? (burst ? 2.6 : 0.6) : 1.0);
+         user.credit += user.kbps * multiplier * m_tickMs / (8.0 * m_packetBytes);
+         const auto count = static_cast<uint32_t>(user.credit);
+         user.credit -= count;
+         user.offered += count;
++        if (m_mixed)
++        {
++            // Finite ingress FIFO per flow. Stamp before queueing, including outages.
++            for (uint32_t j=0; j<count; ++j)
++            {
++                if (user.queue.size() >= 32) { ++user.dropped; continue; }
++                SeqTsHeader h;
++                h.SetSeq(user.sequence++);
++                auto p = Create<Packet>(m_packetBytes - h.GetSerializedSize());
++                p->AddHeader(h);
++                user.queue.push_back(p);
++            }
++        }
+         const int cellId = Serving(user);
+         if (cellId >= 0)
+         {
+             m_cells[cellId].offered += count;
+-            if (count && user.rrc->GetState() == NrUeRrc::CONNECTED_NORMALLY)
+-            {
+-                offers[cellId].emplace_back(i, count);
++            const uint32_t pending = m_mixed ? user.queue.size() : count;
++            if (pending && user.rrc->GetState() == NrUeRrc::CONNECTED_NORMALLY)
++            {
++                offers[cellId].emplace_back(i, pending);
+             }
+         }
+     }
+@@ -403,7 +450,29 @@
+         }
+         std::rotate(candidates.begin(), candidates.begin() + cell.cursor % candidates.size(), candidates.end());
+         ++cell.cursor;
+-        if (cell.priority == 2)
++        if (cell.priority == 3)
++        {
++            // Reserve a tenth of ordinary flows by longest service debt.
++            // The chosen set remains stable for the whole observation interval.
++            std::vector<uint32_t> ordinary;
++            for (uint32_t j=0; j<m_users.size(); ++j)
++                if (!m_users[j].critical && Serving(m_users[j]) == static_cast<int>(i))
++                    ordinary.push_back(j);
++            std::stable_sort(ordinary.begin(), ordinary.end(), [&](auto a, auto b) {
++                return m_users[a].debt > m_users[b].debt;
++            });
++            ordinary.resize((ordinary.size()+9)/10);
++            auto score = [&](const Offer& o) {
++                const auto& u = m_users[o.first];
++                const bool selected = std::find(ordinary.begin(),ordinary.end(),o.first)!=ordinary.end();
++                int tier = (selected && u.admitted<13) ? 0 :
++                    (u.critical && u.admitted<19) ? 1 : 2;
++                return std::make_pair(tier,u.admitted);
++            };
++            std::stable_sort(candidates.begin(),candidates.end(),
++                [&](auto a, auto b){return score(a)<score(b);});
++        }
++        else if (cell.priority == 2)
+         {
+             // Give a rotating third of ordinary flows first access up to 15
+             // packets per 500 ms. Critical flows then receive up to 22 each
+@@ -446,12 +515,27 @@
+             const auto admitted = std::min(count, budget);
+             for (uint32_t j = 0; j < admitted; ++j)
+             {
+-                SeqTsHeader timestamp;
+-                timestamp.SetSeq(user.sequence++);
+-                auto packet = Create<Packet>(m_packetBytes - timestamp.GetSerializedSize());
+-                packet->AddHeader(timestamp);
+-                if (m_sender->SendTo(packet, 0, InetSocketAddress(m_addresses.GetAddress(userIndex), 9000)) > 0)
++                Ptr<Packet> packet;
++                if (m_mixed)
+                 {
++                    packet = user.queue.front();
++                    user.queue.pop_front();
++                }
++                else
++                {
++                    SeqTsHeader timestamp;
++                    timestamp.SetSeq(user.sequence++);
++                    packet = Create<Packet>(m_packetBytes - timestamp.GetSerializedSize());
++                    packet->AddHeader(timestamp);
++                }
++                const bool ul = m_mixed && user.admitted % 4 == 3;
++                const int sent = ul ?
++                    user.sink->SendTo(packet, 0, InetSocketAddress(m_remote, 9100+userIndex)) :
++                    m_sender->SendTo(packet, 0, InetSocketAddress(m_addresses.GetAddress(userIndex), 9000));
++                if (sent <= 0 && m_mixed) ++user.dropped;
++                if (sent > 0)
++                {
++                    if (ul) ++user.uplink;
+                     ++user.admitted;
+                     ++cell.admitted;
+                 }
+@@ -531,6 +615,13 @@
+                   << ',' << user.received << ','
+                   << (user.received ? user.delaySumMs / user.received : Missing) << ','
+                   << rsrp << ',' << sinr << ',' << user.receivedBeforeDeadline << '\n';
++        if (!user.critical && user.offered)
++            user.debt = user.received >= 13 && user.delaySumMs <= m_delayCeiling*user.received
++                ? 0 : user.debt+1;
++        if (m_mixed)
++            std::cout << "QUEUE," << epoch << ',' << i << ',' << user.queue.size() << ','
++                      << user.dropped << ',' << user.uplink << '\n';
++        user.dropped = user.uplink = 0;
+         user.offered = user.admitted = user.received = user.receivedBeforeDeadline = user.sinrCount = 0;
+         user.delaySumMs = user.sinrSum = 0;
+     }
+@@ -613,7 +704,7 @@
+                 status = after == proposed ? "confirmed" : "rejected";
+             }
+         }
+-        else if (kind == "priority" && (value == 0 || value == 1 || value == 2))
++        else if (kind == "priority" && (value == 0 || value == 1 || value == 2 || value == 3))
+         {
+             before = cell.priority;
+             cell.priority = static_cast<uint32_t>(value);
