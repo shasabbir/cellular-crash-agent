@@ -1,0 +1,322 @@
+{
+  "pooled_hours": 221.63683720196005,
+  "pooled_days": 9.234868216748335,
+  "pre_freeze_hours": 52.31991322106844,
+  "workers_after_pilot": 24,
+  "planning_n": 140,
+  "exponent": 3.0706315204497843,
+  "per_arm_s": {
+    "3": 233.7557591948367,
+    "7": 3152.7057250149082,
+    "19": 67651.87999693974
+  },
+  "slowdown": 1,
+  "overhead": 0.15,
+  "total_jobs": 3778,
+  "worker_hours": 4486.428490044923,
+  "raw_hours": 209.07726755990294,
+  "budget_hours": 240.43885769388837,
+  "budget_days": 10.018285737245348,
+  "hours_by_sites": {
+    "3": 59.588238948083784,
+    "7": 24.170743891780962,
+    "19": 156.6798748540236
+  },
+  "stages": [
+    {
+      "stage": "pilot3-16",
+      "sites": 3,
+      "jobs": 32,
+      "worker_cap": 16,
+      "arms_or_replays": 1,
+      "full_run_equivalents_per_job": 1,
+      "waves": 2,
+      "hours": 0.12986431066379817
+    },
+    {
+      "stage": "pilot3-20",
+      "sites": 3,
+      "jobs": 40,
+      "worker_cap": 20,
+      "arms_or_replays": 1,
+      "full_run_equivalents_per_job": 1,
+      "waves": 2,
+      "hours": 0.12986431066379817
+    },
+    {
+      "stage": "pilot3-22",
+      "sites": 3,
+      "jobs": 44,
+      "worker_cap": 22,
+      "arms_or_replays": 1,
+      "full_run_equivalents_per_job": 1,
+      "waves": 2,
+      "hours": 0.12986431066379817
+    },
+    {
+      "stage": "pilot3-24",
+      "sites": 3,
+      "jobs": 48,
+      "worker_cap": 24,
+      "arms_or_replays": 1,
+      "full_run_equivalents_per_job": 1,
+      "waves": 2,
+      "hours": 0.12986431066379817
+    },
+    {
+      "stage": "pilot7-20",
+      "sites": 7,
+      "jobs": 40,
+      "worker_cap": 20,
+      "arms_or_replays": 1,
+      "full_run_equivalents_per_job": 1,
+      "waves": 2,
+      "hours": 1.751503180563838
+    },
+    {
+      "stage": "pilot7-24",
+      "sites": 7,
+      "jobs": 48,
+      "worker_cap": 24,
+      "arms_or_replays": 1,
+      "full_run_equivalents_per_job": 1,
+      "waves": 2,
+      "hours": 1.751503180563838
+    },
+    {
+      "stage": "pilot19-short",
+      "sites": 19,
+      "jobs": 2,
+      "worker_cap": 2,
+      "arms_or_replays": 1,
+      "full_run_equivalents_per_job": 0.25,
+      "waves": 1,
+      "hours": 4.698047222009704
+    },
+    {
+      "stage": "pilot19-full",
+      "sites": 19,
+      "jobs": 24,
+      "worker_cap": 24,
+      "arms_or_replays": 1,
+      "full_run_equivalents_per_job": 1,
+      "waves": 1,
+      "hours": 18.792188888038815
+    },
+    {
+      "stage": "development-labels",
+      "sites": 3,
+      "jobs": 840,
+      "worker_cap": 24,
+      "arms_or_replays": 1,
+      "full_run_equivalents_per_job": 2,
+      "waves": 35,
+      "hours": 4.545250873232936
+    },
+    {
+      "stage": "on-policy-refresh",
+      "sites": 3,
+      "jobs": 280,
+      "worker_cap": 24,
+      "arms_or_replays": 1,
+      "full_run_equivalents_per_job": 2,
+      "waves": 12,
+      "hours": 1.558371727965578
+    },
+    {
+      "stage": "development-transfer",
+      "sites": 7,
+      "jobs": 42,
+      "worker_cap": 24,
+      "arms_or_replays": 1,
+      "full_run_equivalents_per_job": 2,
+      "waves": 2,
+      "hours": 3.503006361127676
+    },
+    {
+      "stage": "tuning",
+      "sites": 3,
+      "jobs": 84,
+      "worker_cap": 24,
+      "arms_or_replays": 12,
+      "full_run_equivalents_per_job": 12,
+      "waves": 4,
+      "hours": 3.116743455931156
+    },
+    {
+      "stage": "validation",
+      "sites": 3,
+      "jobs": 210,
+      "worker_cap": 24,
+      "arms_or_replays": 9,
+      "full_run_equivalents_per_job": 9,
+      "waves": 9,
+      "hours": 5.259504581883826
+    },
+    {
+      "stage": "diagnostic",
+      "sites": 3,
+      "jobs": 210,
+      "worker_cap": 24,
+      "arms_or_replays": 1,
+      "full_run_equivalents_per_job": 2,
+      "waves": 9,
+      "hours": 1.1687787959741835
+    },
+    {
+      "stage": "nominal",
+      "sites": 3,
+      "jobs": 980,
+      "worker_cap": 24,
+      "arms_or_replays": 9,
+      "full_run_equivalents_per_job": 9,
+      "waves": 41,
+      "hours": 23.95996531747076
+    },
+    {
+      "stage": "ablation",
+      "sites": 3,
+      "jobs": 140,
+      "worker_cap": 24,
+      "arms_or_replays": 8,
+      "full_run_equivalents_per_job": 8,
+      "waves": 6,
+      "hours": 3.116743455931156
+    },
+    {
+      "stage": "stress",
+      "sites": 3,
+      "jobs": 504,
+      "worker_cap": 24,
+      "arms_or_replays": 4,
+      "full_run_equivalents_per_job": 4,
+      "waves": 21,
+      "hours": 5.454301047879523
+    },
+    {
+      "stage": "long",
+      "sites": 3,
+      "jobs": 84,
+      "worker_cap": 24,
+      "arms_or_replays": 4,
+      "full_run_equivalents_per_job": 12,
+      "waves": 4,
+      "hours": 3.116743455931156
+    },
+    {
+      "stage": "scale7",
+      "sites": 7,
+      "jobs": 84,
+      "worker_cap": 24,
+      "arms_or_replays": 4,
+      "full_run_equivalents_per_job": 4,
+      "waves": 4,
+      "hours": 14.012025444510703
+    },
+    {
+      "stage": "scale19",
+      "sites": 19,
+      "jobs": 42,
+      "worker_cap": 24,
+      "arms_or_replays": 3,
+      "full_run_equivalents_per_job": 3,
+      "waves": 2,
+      "hours": 112.75313332823289
+    }
+  ],
+  "v4_tail_means": {
+    "P": 11.752777777777778,
+    "B2M": 12.475000000000001,
+    "B2": 15.680555555555555
+  },
+  "v4_quantiles": {
+    "P": 10.583333333333334,
+    "B2M": 10.916666666666668,
+    "B2": 12.333333333333334
+  },
+  "proxy_sizing": {
+    "tail": {
+      "distance": 1,
+      "sum_variances": 134.20238,
+      "base_n": 41,
+      "inflated_n": 61
+    },
+    "mean": {
+      "distance": 0.25,
+      "sum_variances": 18.36732,
+      "base_n": 89,
+      "inflated_n": 133
+    },
+    "loss": {
+      "distance": 5,
+      "sum_variances": 150.43904,
+      "base_n": 2,
+      "inflated_n": 3
+    }
+  },
+  "scenarios": {
+    "quadratic": {
+      "workers_after_pilot": 24,
+      "exponent": 2,
+      "slowdown": 1,
+      "budget_hours": 137.55224767894956,
+      "budget_days": 5.7313436532895645,
+      "pooled_hours": 129.34598909109243,
+      "pooled_days": 5.389416212128851
+    },
+    "central": {
+      "workers_after_pilot": 24,
+      "exponent": 3.0706315204497843,
+      "slowdown": 1,
+      "budget_hours": 240.43885769388837,
+      "budget_days": 10.018285737245348,
+      "pooled_hours": 221.63683720196005,
+      "pooled_days": 9.234868216748335
+    },
+    "contention": {
+      "workers_after_pilot": 24,
+      "exponent": 3.0706315204497843,
+      "slowdown": 1.15,
+      "budget_hours": 276.5046863479716,
+      "budget_days": 11.52102859783215,
+      "pooled_hours": 254.88236278225418,
+      "pooled_days": 10.62009844926059
+    },
+    "previous_pool": {
+      "workers_after_pilot": 20,
+      "exponent": 3.0706315204497843,
+      "slowdown": 1,
+      "budget_hours": 323.5607998261637,
+      "budget_days": 13.481699992756822,
+      "pooled_hours": 261.04257950001096,
+      "pooled_days": 10.87677414583379
+    },
+    "expanded_wsl": {
+      "workers_after_pilot": 32,
+      "exponent": 3.0706315204497843,
+      "slowdown": 1,
+      "budget_hours": 222.52141235309833,
+      "budget_days": 9.271725514712431,
+      "pooled_hours": 178.10307365968868,
+      "pooled_days": 7.420961402487028
+    },
+    "high": {
+      "workers_after_pilot": 20,
+      "exponent": 3.5,
+      "slowdown": 1.15,
+      "budget_hours": 508.4614734677924,
+      "budget_days": 21.185894727824685,
+      "pooled_hours": 426.6467382885795,
+      "pooled_days": 17.776947428690814
+    },
+    "quartic": {
+      "workers_after_pilot": 24,
+      "exponent": 4,
+      "slowdown": 1,
+      "budget_hours": 480.0726278788365,
+      "budget_days": 20.003026161618187,
+      "pooled_hours": 436.41370900539357,
+      "pooled_days": 18.183904541891398
+    }
+  }
+}

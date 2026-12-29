@@ -1,3 +1,183 @@
+# Project continuation plan | Extended 5G recovery study (v5)
+
+**Status on 29 December 2026** — Planning checkpoint. No v5 simulations, examples, pilots, training or held-out jobs have run. This is a design and compute budget, not a protocol freeze. Earlier authorizations were for the completed study. The next task is offline reproduction and implementation in an isolated working tree.
+
+**Preservation** — The completed study is [commit 50b3841](https://github.com/shasabbir/cellular-crash-agent/commit/50b3841223a3fec079b1ce4a93593b882c0e9d40). Its [original plan](extension/checkpoints/PLAN-v4.md), [baseline hashes](extension/checkpoints/00-baseline.json), [results](results/nominal-report.md), [delivery record](results/delivery.json), [archive](evidence/index.json), and [13-page paper](paper/manuscript.pdf) remain available. Use [the v5 state file](extension/checkpoints/current.json) for continuation. All instructions below the historical divider apply to earlier versions only.
+
+## 1. Research question and decision rule
+
+**Working title** — Capacity- and Risk-Aware Digital-Twin Control for Verified 5G Disaster Recovery.
+
+Can an operator reduce the severity of the worst critical-service disruptions without unacceptable changes in mean critical deficit or ordinary service, given limited capacity, uncertain intervention effects and reversals that may become impossible? Target IEEE Transactions on Network and Service Management. Keep the LLM investigation secondary. Journal acceptance and novelty remain open questions.
+
+### Why extend the study
+
+- The v4 joint test passed against B2 and failed against scheduler-matched B2M. Excluding backhaul reversed the mean critical difference for both. P had lower, tied and higher deficit than B2 on 104, 47 and 149 of 300 disruptions. In cascades P won only 14 of 50, yet the large wins lowered its mean. Publish the distribution of harm as well as the mean.
+- A post hoc calculation on the old 300 disruptions gives worst-decile mean deficits of 11.753 s for P, 12.475 s for B2M and 15.681 s for B2. This motivates a **new** tail hypothesis. The old test set has been examined. It can diagnose design failures and inform planning, and cannot confirm v5.
+- The base gate admitted 26 of 480 diagnostic candidates, including 12 false passes. All 14 correct passes were handovers. Only 34/42 seed groups had no false pass. Corrected P missed recovery in 28/50 compound cases. Zero ordinary service occurred in 1,192/1,200 late compound intervals. Capacity and selection error need different treatments.
+- The original three-site algorithm rejects delayed telemetry and larger networks. The seven-site and robustness results in v4r concern an earlier policy. Any claim about v5 requires directly running v5 under these conditions.
+- Only 13/300 disrupted companion seeds changed command history under LLM advice. Keep this completed experiment as a separate timing and applicability result. No new model sweep is budgeted. A v5 planner claim would require a new, separately costed matched evaluation.
+
+### Contribution and falsification map
+
+| Candidate contribution | Required evidence | What would narrow or reject it |
+|---|---|---|
+| Admission feasibility bound and graceful degradation | Proposition, small exact enumeration, comparison with relaxed oracle and overload-only heuristic | Infeasibility label contradicts a valid allocation under the stated model, or allocation rule alone explains benefit |
+| Action-specific calibrated prediction under limited support | Seed-group calibration, independent menu replay, precision, recall, false passes and coverage by action and mechanism | Abstention explains low error, thresholds fail on held-out groups, or a point predictor performs as well |
+| Risk-sensitive verified selection | Paired CVaR, mean and protection tests against B2M, then optimization and learned controls, with common actuators | No credible gain beyond matched controls, or improved tail comes at excessive average harm |
+| Reversibility and transfer | Matched removal of restoration-aware ranking, infeasible targets logged, corrected controller at 7 and 19 sites | Benefit limited to one geometry or dependent on an unrealistically fresh feed |
+| Mechanism attribution | Same-state branches, scheduled admission alone, radio correction and learned selection toggled separately | A simpler component accounts for the apparent improvement. Report that simpler explanation |
+
+Refresh the literature matrix before freezing. Start from the [closest-work review](paper/research/llm-related-work.md). Compare [Raza et al.](https://www.sciencedirect.com/science/article/abs/pii/S0140366425000866) for learned compensation and fairness, [post-disaster twin optimization](https://pure.etsmtl.ca/en/publications/joint-digital-twin-synchronization-scheduling-and-resource-alloca/), [Sheng et al.](https://doi.org/10.1109/TWC.2025.3546675) for capacity and [MITO](https://ieeexplore.ieee.org/abstract/document/11723263) for gated orchestration. Search constrained MPC, tail-risk control, risk calibration, selective prediction and restoration-aware self-healing. Verify publication, DOI and precise overlap from primary sources. Record differences in state, action, objective, evaluation and failure handling. Do not claim priority for combining familiar components.
+
+## 2. Work packages and gates
+
+### E0 — Reproduce and diagnose offline
+
+1. Recheck hashes, reproduce v4 contrasts using `python results/reanalyze.py`, and audit paired data against [the seed ledger](results/nominal-endpoints.csv). Preserve original endpoints, CIs, unfavorable signs, amendments and excluded attempts.
+2. Add ECDFs, medians, IQR, 90th and 95th percentiles, CVaR at 90% and 95%, worst observed service loss, paired wins/ties/losses, joint improvement and joint deterioration. Show clean controls separately. Use seed-level uncertainty for recovery, user gaps, energy, actions, breaches and restoration outcomes. Distinguish absolute counts, per-seed frequency and rates conditional on attempting an action.
+3. Trace diagnostic false passes, misses, unsupported actions and abstentions by action, predicted risk, bottleneck, time since disruption and failure family. Identify label imbalance, missing candidate types, delayed effects, calibration reuse and mismatch between no-action, sampled-prefix and live policy histories. Add a paired backhaul transfer audit and a cascade recovery-versus-relapse analysis. Mark all new v4 findings exploratory.
+
+**Exit** — Reproducible anomaly ledger, full scope of each claim, environment and license inventory, revised closest-work matrix. No changes to the published evidence.
+
+### E1 — Capacity model and bounded controller
+
+- Each epoch, infer radio loss, transport loss, post-attachment overload, surge, energy depletion and mixtures from received telemetry. Use admission utilization, offered demand, quality, attachment, delivery, battery slope and observation age. Compare a transparent rule with a calibrated probabilistic classifier and an unknown-state fallback. Permit multiple simultaneous causes. Exclude future events, fault labels, seeds, true future demand and unavailable telemetry from decisions.
+- For a 500 ms interval let `d_u = ceil(required_bit_rate_u * 0.5 / packet_bits)` for a user with demand. At 1,000 bytes this is 19 critical and 13 ordinary packets. With all users demanding service the nominal requirement is 348 and one full site can admit at most 250. Define `rho = sum(C_b) / sum(d_u)` using available site admission budgets over the same interval. Handle empty demand separately. Under a closed interval with no prior in-flight credits, rho below one rules out full admission. The converse fails under local congestion. For delivered service include a conservative upper bound on queued/in-flight credits or restrict the theorem to admission. State all assumptions.
+- Strengthen the bound with reachable user–site edges, residual energy and transport constraints. For any user subset U, total demand cannot exceed capacity in its reachable neighborhood plus valid credits. Use a maximum-flow relaxation to obtain a violated cut or a fractional allocation. Single attachment, handover interruption, radio reliability and latency can prevent realization even if that relaxation passes. Compare against exact integer enumeration on small graphs. Quantify false assurances and false infeasibility separately from realized delivery misses.
+- Classify decisions as feasible under the model, uncertain, partially feasible or infeasible. Under scarcity, allocate attainable critical protection and bounded ordinary opportunities using service debt and max-min fairness. Attempt a declared absolute ordinary floor of 10% over the next four epochs when feasible, count slack and time below it, and track individual connected gaps of six epochs. Audit floors at 5%, 10% and 20% offline. Report unattainable service and escalation to additional infrastructure explicitly. Never credit hypothetical added sites.
+- Use objective `E[D + lambdaU * ordinary_shortfall + lambdaA * attempts + lambdaR * unresolved_restores] + lambdaT * CVaR_0.90(D)`. Define D as the v4 24-second integrated critical deficit, normalize other costs to documented units, and compute CVaR as `min_z z + 10 E[(D-z)+]`. Use a receding horizon with forecast continuation and terminal cost, specify the relation of the short-horizon surrogate to episode D, and evaluate approximation error. Derive computational complexity in sites, users, candidates, rollouts and horizon. Record solver timeout, optimality gaps, inference latency and fallback decisions.
+- Keep four attempts, two-epoch cooldown, bounded power, battery reserve, handover feasibility, three-epoch verification and target-aware rollback in the reference conditions. Predict destination survivability before acting. Revalidate every action and every reversal, log offline, rejected, infeasible, unconfirmed and pending states, and prevent repeated oscillation. Use no-op or the shared feasible fallback on abstention. The late guard must handle missing, stale and reordered reports without silently assuming instantaneous observations.
+
+**Exit** — Mathematical statement and proof with counterexamples, deterministic toy tests, controller state machine and pseudocode, action record schema, and offline tests of empty demand, full outage, reachable-set cuts, battery exhaustion and disappearing rollback targets.
+
+### E2 — Simulator and throughput qualification
+
+- Create `extension/v5/` and `runs/v5/<protocol-id>/` for new work. Use a separate build directory. The original v4 verifier recursively hashes `study/`. Never edit it in place. Pin ns-3, 5G-LENA, compiler, patches and policy hashes. Keep the old build and runtime paths intact.
+- Extend the 3–12 cell checks in both the Python generator and C++ adapter, plus topology, geometry, addressing, handover neighbors, cell indexing, per-user vectors and accounting. Test 3/24, 7/56 and 19/152 sites/users, using two rings for 19. Audit the 256-user ceiling, link mapping, radio streams, propagation, routing and measurement overhead. Make state representations independent of site count. Fix the three-site/timely-only guard by implementing observation-safe logic rather than deleting checks. Require equivalence under the original conditions before calling a port P4 or B2M.
+- Add finite-rate transport queues with measurable drop, delay and outage, mixed periodic voice-like, bursty data and bidirectional flows, queue carry-over, reproducible spatially correlated loss and staged recovery. Keep v4 downlink UDP and the packet-admission abstraction as the primary reference. Record all new conditions separately. Seek an openly licensed traffic or outage trace, document coverage, provenance and mapping, and withhold trace periods or locations for independent checks. If unavailable, call the replacement synthetic. Cost a hardware testbed separately if one becomes accessible.
+- After simulation approval, verify deterministic duplicates, crash/restart equivalence, first-divergence prefix matching, identical exogenous events, handover and priority outcomes, power restoration, rollback against a newly failed site, delivery conservation, and clean service before scale expansion. Reuse pilot workload slots for these checks. Include repeated configurations and deliberately interrupted attempts, kept out of estimation. Use short 19-site preflight before the full batch. Do not benchmark by inspecting held-out policy effects.
+
+**Exit** — Explicit simulator compatibility report, measured concurrency curve, peak memory/disk limits, revised runtime budget and development-only release decision. Stop and repair nondeterminism or missing telemetry before generating labels.
+
+### E3 — Data, uncertainty and policy development
+
+- Use seven strata (the six v4 disruptions and clean controls). Draw new independent seed groups with a separate registry, exclude every v4 development, pilot and test group, compare physical scenario fingerprints, and lock group membership before labels. A seed's branches, observation variants, prior actions and replays stay together. V5 treats familiar compound failures as known. Reserve unseen orderings, severities and topologies for transfer. Produce a split-overlap report before each freeze.
+- Initial label budget of 120 new seeds per stratum includes 70 fit, 20 selection and 30 untouched calibration seeds (490/140/210). Add 40 fresh development seeds per stratum for on-policy history refresh and six per stratum at seven sites for representation checks. Harvest no-action and alternative power, priority, handover, rotation and feasible degradation branches at early, late and pre-restoration states. Use bounded menus, randomized inclusion with logged probabilities, four-epoch windows and sampled longer follow-ups. Log rejected and ineffective attempts. Never infer an unobserved candidate effect from a missing branch.
+- Train forecast and action effects with grouped out-of-fold predictions. Compare point prediction, v4 joint slack, action-specific margins, an ensemble or quantile model and heuristic screening. Include a feature-support check, drift flags and conservative fallback for rare actions. Record Brier score, reliability plots, ranking regret, MAE, precision, recall, false passes among admissions, seed-level false-pass risk, abstention and risk–coverage curves. Target at least 30 distinct qualifying development seeds per action class before making class-specific learning claims. If sparse, record an unmet target, pool conservatively or plan additional development labels before freeze.
+- Select the model and score using development data only. Calibrate once on an independent cohort following the locked candidate-sampling policy. Use a joint maximum over action-specific standardized violation slack within each seed, or prespecify simultaneous per-class error allocation. Prove any bound conditional on exchangeability and policy scope. Test rolling closed-loop histories independently. Do not transfer an offline marginal guarantee to adaptively selected actions or unseen faults. Report a one-sided upper bound on seed-level false acceptance against the 10% target, alongside eligibility and coverage. If the bound misses, withdraw the risk-control claim.
+- Use a common emulator for inexpensive training and search. Allocate up to 24 development configurations per adaptive method, five initialization seeds for stochastic finalists, common trajectories, and equal caps on simulator feedback. For PPO, budget up to one million emulator transitions per initialization for the selected setting. Log optimizer choices, training curves, compute, and model identity. Advance a prespecified shortlist to 12 simulator policy slots per tuning seed. Select by ordinary constraint feasibility, then tail cost and mean deficit. Lock a representative stochastic policy using development-only ranking. Report across-fit sensitivity. Any additional NR training beyond the table needs a separate budget.
+
+### E4 — Controls, validation and statistical freeze
+
+**Nine nominal arms** — V5, unchanged corrected P4, reactive B1, strict B2, scheduler-matched B2M, constrained MPC, a contextual bandit or direct learned ranker, constrained PPO, and a mechanism-aware greedy controller sharing the new allocator and safety layer. Give matched controls the same telemetry, budgets, feasible actions, execution constraints, deadlines and fallback logic. Preserve legacy arms as declared native comparisons. For MPC use a separately specified queue/radio model and common horizon. For PPO use constrained rewards and feasibility masks. Document all training data and runtime differences. Distinguish adaptations from reproductions of published algorithms.
+
+**Eight ablation arms** — V5 reference, no capacity test, risk-neutral objective, no calibration buffer, pooled v4-style buffer, no restoration-risk term, matched selector with rotation without radio correction, and matched selector without rotation or radio correction. In the last two keep other selector inputs, available non-rotation actions and budgets fixed. Their differences estimate conditional increments. Compare V5 to shared greedy for the learned selector. Benchmark a short-horizon oracle using measured branches on independent diagnostic menus, including no action. Report regret relative to the sampled menu only.
+
+**Freeze sequence**
+
+1. Test the nine selected policies on 30 new validation seeds per stratum. Check action exposure, confirmation denominators, missed deadlines, structural feasibility, tail stability, false passes and adverse subgroup patterns. If redesigned, retire the validation set from independent status. Use fresh validation and recalibration where required.
+2. Set policy costs, primary question, tuning budgets, standardization, handling of missingness, data splits, confidence procedure, event mix, multiplicity, sample size and reporting code before new test outcomes. Save machine-readable arm definitions, config matrix and hashes. Have the frozen script reject missing or duplicate seed-arm records. The old holdout and all v5 development data remain excluded.
+3. Report V5 versus B2M first, then versus the shared greedy selector, MPC and P4, in that fixed order. Each step requires all three prespecified one-sided 95% upper bounds to be below their limits. Stop confirmatory interpretation at first failure and publish later estimates as descriptive. Report B1, B2, bandit and PPO regardless of ranking. A statement about outperforming all learned baselines needs its own multiplicity-controlled plan.
+4. The proposed **new** joint criterion is a reduction in pooled worst-decile critical deficit (upper bound below 0 s), mean critical deficit noninferiority (upper bound below +0.25 s), and ordinary protection (control minus V5 below +5 pp). The new average margin is a proposed tradeoff worth half one epoch of total critical service over 24 s. Justify it operationally before freeze and report the stricter zero boundary as well. Retain the old dual superiority/protection result as a separate secondary analysis. No claim of mean superiority from noninferiority. If the margins cannot be justified, revise the design before freeze.
+5. Use equal weight for six disrupted families. Estimate each policy's CVaR on the equal-weight mixture, with fractional upper-tail mass at ties, then subtract policy CVaRs. Never substitute the tail of paired differences. Exclude clean seeds from efficacy. Recompute the entire estimand in at least 10,000 matched stratified bootstrap draws, using common seed indices, and report two-sided 95% intervals too. Check empirical error rates under ties, rare events and paired nulls using validation data. Preselect an alternative such as subsampling if bootstrap coverage fails. Report all families, leave-one-family-out results, plausible event-mixture reweighting, severity interaction, and the prespecified no-backhaul sensitivity. Treat subgroup and scale claims as descriptive.
+6. **Planning allocation** — 140 seeds per family gives 840 disruptions and 140 controls. For a rough sizing check, use within-family variances of the v4 P minus B2M proxy. Use differences of positive excesses over each arm's 90th percentile divided by 0.10 for the tail influence approximation. With one-sided alpha 0.05 and marginal power 0.95, use `ceil(1.5 * (2 z_0.95)^2 * sum(v_f) / (6 d)^2)`. Planning distances are 1 s tail improvement, 0.25 s mean tolerance and 5 pp ordinary tolerance assuming zero mean harm. The proxy gives 61, 133 and 3 seeds per disrupted family, rounded up to 140 common seeds. This is not evidence of v5 power. Confirm using fresh development distributions and at least 2,000 simulated statistical resamples per candidate n, targeting at least 80% joint power at the design alternative for the first comparison and checking later steps separately. Increase n if required before opening the test set. New runtime calculator accepts `--n`.
+
+### E5 — Independent experiment matrix and evidence audit
+
+Launch only under the applicable future authorization. Validation, calibration, diagnostics, nominal and scale sets have disjoint groups. Ablation and stress reuse a frozen balanced nominal subset to preserve pairing. Seeds with changed conditions are repeated measures. Each stress profile uses the same seeds across policies. Choose all subsets by a precommitted hash order.
+
+| Block | Design | Jobs | Policy or replay scope |
+|---|---|---:|---|
+| Engineering pilots | 164 three-site, 88 seven-site, 2 short and 24 full nineteen-site | 278 | One run per slot, including repeats |
+| Training and calibration | 7 x 120 | 840 | Grouped replay bundles |
+| On-policy refresh | 7 x 40 | 280 | Prior-action and late-state replay bundles |
+| Transfer development | 7 x 6 | 42 | Seven-site bundles |
+| Simulator tuning | 7 x 12 | 84 | 12 shortlisted configurations per seed |
+| Independent validation | 7 x 30 | 210 | Nine policies |
+| Diagnostic test | 7 x 30 | 210 | Independent action and oracle branches |
+| Nominal test | 7 x 140 | 980 | Nine policies, 8,820 records |
+| Mechanism removal | 7 x 20 | 140 | Eight policies |
+| Stress | 7 x 12 x 6 | 504 | Four policies |
+| Longer recovery | 7 x 12 | 84 | Four policies at 120 s |
+| Seven-site transfer | 7 x 12 | 84 | Four policies, 56 users |
+| Nineteen-site transfer | 7 x 6 | 42 | Three policies, 152 users |
+| **Budget** | **One job can contain several simulator branches** | **3,778** | **Provisional, before pilot resizing** |
+
+Run V5, the validated B2M port, MPC and the shared greedy control in the four-arm blocks. Use V5, B2M port and MPC at 19 sites. For larger networks replace site-specific features with local summaries and test regional bottlenecks. Vary fault footprint so a single lost cell does not trivially dilute the effect over 19 sites. Report fixed-size and proportional faults in distinct strata. Validate the port against its original three-site decisions. Never label a modified policy as unchanged P4.
+
+Six paired stress profiles are (i) two-epoch telemetry delay with 10% drop, (ii) biased or noisy measurements and forecast drift, (iii) delayed actuation plus destination loss, (iv) mixed uplink/downlink and finite transport queues, (v) correlated multi-site failures and energy depletion, (vi) unseen event order/severity with an independent trace-informed schedule where available. Freeze exact perturbation levels and sources before testing. Include unaffected controls without injected outages. The long block retains the original 24 s endpoint and separately scores relapse, restoration duration and gaps through a common 90 s after onset.
+
+Verify per-arm configurations and exogenous draws, matching telemetry before each first divergent command, all decision logs, frame counts, action eligibility and acknowledgement, trace hashes, statistical contrasts, and resource accounts. No interim efficacy reads or substitutions. Report attempted jobs, retries, irrecoverable failures, unresolved actions and denominator changes. Keep the excluded historical planner attempts outside every v5 estimate.
+
+### E6 — Manuscript, review and delivery
+
+After measured evidence, revise only in a versioned paper worktree with `paper/manuscript.tex` as entry point. Preserve v4 at its parent commit. Give experimental design a dedicated section. Include equations, feasibility proof, uncertainty assumptions, pseudocode, complexity, tuning protocol, hardware, environmental fidelity and negative results. Plan editable figures for topology and fault propagation, controller flow, matched continuations, feasible allocation, risk–coverage, paired distributions, family trajectories, subgroup uncertainty and computational scaling. Include a concise secondary planner finding with its original timing amendment. Re-audit competing methods, sources, disclosure and author details, current venue requirements, compiled pages and clean ZIP. Tie each quantitative claim to a run and analysis hash. Reproduce from a fresh clone before submission.
+
+## 3. Wall-time and parallelism budget
+
+Run `python extension/estimate.py` from the project root for the [saved calculation](extension/runtime.json). It reads the archived CSV ledgers only. Use `--n 180` to resize, `--workers 20` for a smaller production pool or `--exponent 3.5 --slowdown 1.15` for an adverse scenario. No tool here launches a simulator.
+
+**Machine** — i9-14900KF, 24 physical cores and 32 hardware threads, 64 GB host RAM, RTX 4090, WSL configured for 24 logical CPUs and 32 GB RAM. About 859 GB free on D: at planning. The previous 20-worker Qwen pool delivered sustained concurrency. The previous 26 configured workers included waits on a GPU lock. They do not establish 26-way CPU throughput. The v5 simulations should run without an LLM dependency. Reserve the GPU for offline learning, and log contention separately.
+
+**Cost anchors** — The v4 nominal triplets took 3 h 37 min with 12 workers because branches could reuse prefixes. V4r took 14 h 49 min across its mixed workloads. Full-length trunk means excluding child wait were 233.76 s (350 three-site B0 records) and 3,152.71 s (42 seven-site P0 records). Their ratio is 13.49. The measurements differ in traffic, controllers, geometry and co-tenancy. Use them as budgeting proxies only. At constant eight users per site a two-point fit gives `T(c) = T(7) * (c/7)^3.071`. This projects **18.79 worker-hours per 40-second 19-site arm**, with no direct measurement yet. A three-arm seed could occupy one worker for 56 hours.
+
+**Accounting** — Budget each policy as a full trajectory. No assumed prefix savings. A replay bundle costs two full runs (anchor plus short branches), compared with roughly 357 CPU seconds per v4 diagnostic job. A 120-second run costs three times a 40-second run. A special 10-second engineering preflight uses a shortened test fixture and no efficacy endpoints. Benchmark actual controller and solver overhead. The model totals 4,486 worker-hours. The ideal arithmetic floor at 24 busy slots is 187 hours, ignoring dependencies and stragglers. The planning reserve is 15% for validation I/O, startups, imbalance and retries. Estimates are scenarios, not confidence intervals.
+
+| Phase | Maximum pooling on current configuration, including reserve |
+|---|---:|
+| Engineering and throughput pilots | 31.6 h |
+| Label collection, refresh, transfer development | 11.0 h |
+| Tuning and independent validation | 9.6 h |
+| All post-freeze blocks in one balanced queue | 169.3 h |
+| **Total** | **221.6 h / 9.23 days** |
+
+Rounding affects subtotals. Separate sequential stage queues would cost about 240.4 hours. The 19-site tests alone require about 129.7 of those hours. Run the longest 19-site seeds immediately after freeze, then seven-site jobs and shorter work as slots free up. The pooled estimate uses deterministic longest-processing-time-first list scheduling, one matched seed bundle per slot, no simultaneous use of more than the global cap. Retain separate stage locks, completion hashes and output roots. Allocate slow jobs across workers using predicted cost from pilots, never by performance outcome.
+
+| Sensitivity assumption | Pooled simulation time |
+|---|---:|
+| 24 workers, quadratic 7-to-19 scaling | 129 h / 5.4 d |
+| 24 workers, central extrapolation | 222 h / 9.2 d |
+| 24 workers, 15% longer runtimes in addition to reserve | 255 h / 10.6 d |
+| 20 production workers, central extrapolation | 261 h / 10.9 d |
+| 20 production workers, exponent 3.5 and 15% longer runtimes | 427 h / 17.8 d |
+| 24 workers, quartic extrapolation | 436 h / 18.2 d |
+| Hypothetical 32 production workers at unchanged per-worker speed | 178 h / 7.4 d |
+
+The 32-worker line is an optimistic what-if. WSL exposes 24 processors now. No host settings were changed. SMT and memory pressure can erase that gain. The budget excludes software development, sourcing traces, offline training, statistical power resampling, reimplementation after failed gates, manuscript work and unforeseen extra experiments. Reserve roughly **11 days of uninterrupted machine time**, with contingency up to **18 days or more** until the large-topology pilot is measured. This is not an end-to-end delivery deadline.
+
+### Throughput pilot and revision policy
+
+1. For 3 sites measure two full waves at 16, 20, 22 and 24 workers on blocked, matched development fixtures. At 7 sites test 20 and 24. For 19 sites check initialization and per-process memory with two short fixtures, then use the 24 full development slots at the highest safe cap. If memory is uncertain, ramp active workers in that same batch. Do not oversubscribe worker processes or let solver/BLAS threads multiply the cap. Set CPU numerical libraries and per-worker solvers to one thread unless profiling favors another layout.
+2. Select the maximum **verified completed jobs/hour** per topology under stable performance, zero mismatched prefixes, no swap or memory exhaustion, and enough storage for the next wave plus recovery. Measure p50/p95 wall time, simulated seconds/hour, CPU seconds, process-tree memory, WSL available memory, trace bytes, I/O delay and solver time. Keep at least 20% measured memory headroom. Use a weighted slot limit for mixed jobs. When two settings are within 3% choose the lower concurrency. If more host threads are made available, compare 28 and 32 separately before relying on them.
+3. Replace extrapolation with the measured 19-site cost and actual replay multipliers. Recompute the remaining queue by stage at the chosen cap and observed p90 cost. Publish a new checkpoint after pilots and every 10% completion. Flag any estimate drift above 20%. Do not silently reduce sample size, drop difficult families or exchange long jobs for additional small jobs.
+
+## 4. Persistent checkpoint and recovery contract
+
+**Always preserve completed work.** Before work or restart, read [current.json](extension/checkpoints/current.json) and run `python extension/check.py`. The check verifies the planning snapshot and old delivery. It does not implement or start v5. The existing v4 and v4r runners are historical.
+
+| Checkpoint | Required saved state | Resume condition |
+|---|---|---|
+| 00 baseline | Parent commit, original plan and hashes of delivered evidence | Complete |
+| 01 design | Work packages, budget, calculator, cumulative state and exclusions | Complete, next E0 |
+| 02 offline evidence | Reanalysis, subgroup diagnostics, novelty matrix, failure ledger | Verify old hashes and claims |
+| 03 implementation | Source and build IDs, dependencies, deterministic tests, geometry, controller ports and solver | Tests pass before pilot |
+| 04 pilots | Per-topology speed, memory, I/O, replay results, selected caps and forecast | Resolve divergence and resource issues |
+| 05 data | Registry, partition checks, included and skipped branches, labels, telemetry and dataset hashes | Immutable split and cohort audit |
+| 06 model and validation | Fit histories, optimizer/RNG states, thresholds, calibration, selected baselines, validation report and revised power | No parameter changes after freeze |
+| 07 freeze | Versioned protocol, assumptions, code, seeds, matrices, binary/library hashes, analysis, environment and authorization | Explicit allowed scope recorded before execution |
+| 08 execution | Per-block active lease, immutable per-job manifests and completion hashes, partial attempts, usage and timeline | Resume only unverified or incomplete jobs |
+| 09 audit | Recomputed outcomes, locked inference, sensitivity, all exclusions and discrepancy log | Resolve mismatches without outcome-based exclusions |
+| 10 delivery | Paper, sources, data, clean build, archive index, restore test, commit and remote verification | Preserve v4 and v5 independently |
+
+For v5 implementation, write each checkpoint through a temporary file, flush, fsync, then atomically replace the pointer. Keep append-only generation records, a previous-good copy and content hashes. Save each completed seed immediately, heartbeat every 30 seconds, and snapshot training at least every epoch with optimizer, RNG and sampler state. Save fault schedule, exogenous identities, policy settings, simulator seed/run, model, commands, acknowledgements, observations, timing, wall/CPU time, peak RAM and VRAM, exit status, logs and trace bytes. On reboot, validate the freeze and hashes, refuse duplicate live launches, keep failed attempts, and restart an interrupted matched seed from the same configuration. Quarantine a hash mismatch for investigation. Never infer completion from directory existence.
+
+Keep the source and small state manifests versioned. Store compressed, checksummed snapshots of completed blocks outside the working disk when authorized. Test restoration from a fresh checkout and document third-party dependencies. Preserve the original repository's byte-sensitive evidence and source hashes. Never overwrite v4 analysis, change its lock, or mix its records with v5.
+
+---
+
+## Historical material — v4 and earlier, superseded for new execution
+
 # Project Continuation Plan
 
 **Persistent checkpoint rule (user instruction, 2026-12-23).** Every simulation or analysis stage must preserve completed job identities, raw artifacts, failure attempts, and the next unfinished phase. Resume from a verified checkpoint after interruption. For v4, repeat the authorized stage command without a resume flag. Historical campaigns use `--resume` with their original manifest, output root, and protocol. Preserve incomplete attempts and rerun the entire affected matched episode when needed. All authorized stages have completed. Preserve the sealed records separately from future work. The current checkpoint is [runs/pre-main-readiness/study-checkpoint.json](runs/pre-main-readiness/study-checkpoint.json).

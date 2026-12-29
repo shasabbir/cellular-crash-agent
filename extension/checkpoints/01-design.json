@@ -1,0 +1,17 @@
+{
+  "utc": "2026-12-29T04:02:22.135782+00:00",
+  "parent": "50b3841223a3fec079b1ce4a93593b882c0e9d40",
+  "inputs": {
+    "PLAN.md": "3e4d929e1dfe3d341d9f204daf448dcbbeaf84b7d7229c3b03c6c0bbd37b9fa8",
+    "extension/estimate.py": "d33da815b6f3367605bd6f755acfcf78f86230836377fe5df6cb71d0a3ed2d08",
+    "extension/check.py": "83c000ef15a11fe0b9bf7666449e288cfa510dc106179ae86e3f3a2ec23f2453",
+    "extension/runtime.json": "926c393d690cb1b89ba56fa07867c38aae65eacb487ed8a7e888bd3126a7541c",
+    "extension/checkpoints/00-baseline.json": "20fcf2ec21d24f75b7c25ef298a213ccaa27173adb7ca13cc808a6485cbbdb65"
+  },
+  "plan_encoding": "UTF-8 with LF normalized for PLAN.md",
+  "status": "planned_not_frozen",
+  "v5_launches": 0,
+  "provisional_seeds_per_family": 140,
+  "planned_jobs": 3778,
+  "planned_workers": 24
+}
