@@ -1,15 +1,22 @@
 {
-  "utc": "2026-12-29T04:02:22.135782+00:00",
+  "utc": "2026-12-29T06:43:57.307462+00:00",
   "study": "v5",
-  "checkpoint": "01-design",
+  "checkpoint": "01-cpu",
   "design_sha256": "3eb7158d2d2ed86f779803f1c623e7a441ef85c92853848dae3749b5a758e599",
   "completed": [
     "00-baseline",
-    "01-design"
+    "01-design",
+    "01-cpu"
   ],
   "next": "E0: offline reproduction, paired distributions and diagnostic failure analysis",
   "v5_launches": 0,
   "simulation_authorized": false,
   "protocol_frozen": false,
-  "original_results": "results/delivery.json"
+  "original_results": "results/delivery.json",
+  "checkpoint_sha256": "818baccc3436a9e561ebba6102044e1185ac69c461f45d9c03c8513158f90377",
+  "target_profile": "extension/cpu-profile.json",
+  "restore": "bash extension/i9.sh full",
+  "target_verified": false,
+  "planned_jobs": 3778,
+  "provisional_seeds_per_family": 140
 }

@@ -1,6 +1,6 @@
 # 5G cellular disaster recovery
 
-**Continuing on a new computer?** Start with the [HP Omen setup and recovery guide](extension/HP-OMEN.md). It covers a verified restore, the optional Linux build and [Colab analysis](extension/colab-check.ipynb). The [v5 plan](PLAN.md) and [resume checkpoint](extension/checkpoints/current.json) start at E0. The campaign below is the preserved v4/v4r study.
+**New primary workstation — i9-14900KF, 64 GB, CPU only.** Use the [setup and recovery guide](extension/I9-CPU.md) to restore the full study. The [v5 plan](PLAN.md) and [current checkpoint](extension/checkpoints/current.json) resume at E0. The [Omen guide](extension/HP-OMEN.md) and [Colab analysis](extension/colab-check.ipynb) remain optional. The completed campaign below is v4/v4r.
 
 [IEEE Transactions manuscript](paper/manuscript.pdf) · [Editable paper](paper/manuscript-source.zip) · [Nominal report](results/nominal-report.md) · [Complete record ledger](results/records.csv) · [Archive index](evidence/index.json)
 

@@ -1,0 +1,242 @@
+[
+  {
+    "workers": 16,
+    "n": 140,
+    "jobs": 3778,
+    "pilots": [
+      {
+        "stage": "pilot3-16",
+        "jobs": 32,
+        "cap": 16,
+        "waves": 2
+      },
+      {
+        "stage": "pilot3-20",
+        "jobs": 40,
+        "cap": 16,
+        "waves": 3
+      },
+      {
+        "stage": "pilot3-22",
+        "jobs": 44,
+        "cap": 16,
+        "waves": 3
+      },
+      {
+        "stage": "pilot3-24",
+        "jobs": 48,
+        "cap": 16,
+        "waves": 3
+      },
+      {
+        "stage": "pilot7-20",
+        "jobs": 40,
+        "cap": 16,
+        "waves": 3
+      },
+      {
+        "stage": "pilot7-24",
+        "jobs": 48,
+        "cap": 16,
+        "waves": 3
+      },
+      {
+        "stage": "pilot19-short",
+        "jobs": 2,
+        "cap": 2,
+        "waves": 1
+      },
+      {
+        "stage": "pilot19-full",
+        "jobs": 24,
+        "cap": 16,
+        "waves": 2
+      }
+    ],
+    "worker_hours": 4486.43,
+    "pre_freeze_hours": 86.92,
+    "simulation_hours": 340.78,
+    "simulation_days": 14.2,
+    "days_with_training_allowance": 16.2
+  },
+  {
+    "workers": 20,
+    "n": 140,
+    "jobs": 3778,
+    "pilots": [
+      {
+        "stage": "pilot3-16",
+        "jobs": 32,
+        "cap": 16,
+        "waves": 2
+      },
+      {
+        "stage": "pilot3-20",
+        "jobs": 40,
+        "cap": 20,
+        "waves": 2
+      },
+      {
+        "stage": "pilot3-22",
+        "jobs": 44,
+        "cap": 20,
+        "waves": 3
+      },
+      {
+        "stage": "pilot3-24",
+        "jobs": 48,
+        "cap": 20,
+        "waves": 3
+      },
+      {
+        "stage": "pilot7-20",
+        "jobs": 40,
+        "cap": 20,
+        "waves": 2
+      },
+      {
+        "stage": "pilot7-24",
+        "jobs": 48,
+        "cap": 20,
+        "waves": 3
+      },
+      {
+        "stage": "pilot19-short",
+        "jobs": 2,
+        "cap": 2,
+        "waves": 1
+      },
+      {
+        "stage": "pilot19-full",
+        "jobs": 24,
+        "cap": 20,
+        "waves": 2
+      }
+    ],
+    "worker_hours": 4486.43,
+    "pre_freeze_hours": 80.69,
+    "simulation_hours": 283.81,
+    "simulation_days": 11.83,
+    "days_with_training_allowance": 13.83
+  },
+  {
+    "workers": 22,
+    "n": 140,
+    "jobs": 3778,
+    "pilots": [
+      {
+        "stage": "pilot3-16",
+        "jobs": 32,
+        "cap": 16,
+        "waves": 2
+      },
+      {
+        "stage": "pilot3-20",
+        "jobs": 40,
+        "cap": 20,
+        "waves": 2
+      },
+      {
+        "stage": "pilot3-22",
+        "jobs": 44,
+        "cap": 22,
+        "waves": 2
+      },
+      {
+        "stage": "pilot3-24",
+        "jobs": 48,
+        "cap": 22,
+        "waves": 3
+      },
+      {
+        "stage": "pilot7-20",
+        "jobs": 40,
+        "cap": 20,
+        "waves": 2
+      },
+      {
+        "stage": "pilot7-24",
+        "jobs": 48,
+        "cap": 22,
+        "waves": 3
+      },
+      {
+        "stage": "pilot19-short",
+        "jobs": 2,
+        "cap": 2,
+        "waves": 1
+      },
+      {
+        "stage": "pilot19-full",
+        "jobs": 24,
+        "cap": 22,
+        "waves": 2
+      }
+    ],
+    "worker_hours": 4486.43,
+    "pre_freeze_hours": 76.43,
+    "simulation_hours": 261.05,
+    "simulation_days": 10.88,
+    "days_with_training_allowance": 12.88
+  },
+  {
+    "workers": 24,
+    "n": 140,
+    "jobs": 3778,
+    "pilots": [
+      {
+        "stage": "pilot3-16",
+        "jobs": 32,
+        "cap": 16,
+        "waves": 2
+      },
+      {
+        "stage": "pilot3-20",
+        "jobs": 40,
+        "cap": 20,
+        "waves": 2
+      },
+      {
+        "stage": "pilot3-22",
+        "jobs": 44,
+        "cap": 22,
+        "waves": 2
+      },
+      {
+        "stage": "pilot3-24",
+        "jobs": 48,
+        "cap": 24,
+        "waves": 2
+      },
+      {
+        "stage": "pilot7-20",
+        "jobs": 40,
+        "cap": 20,
+        "waves": 2
+      },
+      {
+        "stage": "pilot7-24",
+        "jobs": 48,
+        "cap": 24,
+        "waves": 2
+      },
+      {
+        "stage": "pilot19-short",
+        "jobs": 2,
+        "cap": 2,
+        "waves": 1
+      },
+      {
+        "stage": "pilot19-full",
+        "jobs": 24,
+        "cap": 24,
+        "waves": 1
+      }
+    ],
+    "worker_hours": 4486.43,
+    "pre_freeze_hours": 52.32,
+    "simulation_hours": 221.64,
+    "simulation_days": 9.23,
+    "days_with_training_allowance": 11.23
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "utc": "2026-12-29T06:43:57.307462+00:00",
+  "checkpoint": "01-cpu",
+  "previous": "01-design",
+  "previous_state_sha256": "b3e9ba54222282c53d902125985acd52390595967d165e829597e9a92d50ea81",
+  "parent_commit": "6336a0199d42910c128b9bb9570236431cf45ec4",
+  "target": "i9-14900KF 64 GB CPU only",
+  "tag": "i9-cpu-handoff-01",
+  "inputs": {
+    "PLAN.md": "018aad10872195b2573e7b3e9f8fe18e21334a71295c6156010b2c716fa96f2e",
+    "extension/restore-omen.sh": "345a7c1efee9fc6165ff78e3eba083660b4590ea6b85e80f79fc8e71ce10236b",
+    "extension/check.py": "8631b9504d17094cd45f36ef2667627f0180669b25c8b33d1989fc341ec2b0d8",
+    "extension/cpu.py": "f4f6f9a09a785831e5296c4e5bb7cb38bf0e82ae53dca78b523648e8845769af",
+    "extension/cpu-profile.json": "8774fc8d7a958b983c7db9c2c545edd7b61dbaffd9ab8aa466079fd432bffec1",
+    "extension/cpu-budget.json": "925d4b95328ae1a7ecdd465dd70fe9bf019f4e24110288f11fd65c9685c7faa7",
+    "extension/i9.sh": "4e59134ca5e755497521aa0c5af52a87af70ed52be845e87fa675e9605dc1fd7",
+    "extension/I9-CPU.md": "ca3644eb21d511734fc391e3292c6b92cb049d423b0fdb09183d51a23a44b3ee",
+    "extension/checkpoints/i9-build.txt": "bd5ad66449d7c199b6e535023c0801e0898fefa148c015dee7195980ecf6e84f"
+  },
+  "plan_encoding": "UTF-8 LF normalized",
+  "scope": "v5 E0-E6 unchanged, v4r planner evidence retained",
+  "simulation_authorized": false,
+  "target_benchmark": "pending",
+  "status": "transfer preparation only"
+}

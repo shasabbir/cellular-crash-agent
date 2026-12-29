@@ -1,0 +1,18 @@
+Compile-only and synthetic checks on the source PC with GPU visibility disabled.
+Fresh clones of pinned sources. Existing Python environment. No simulation.
+These are reference build hashes. Rebuild and qualify the target separately.
+ns-3 418210e8914e9f6bcb5cddbcc94a2cecb7853b68
+5G-LENA 54a4bfa15f39da749151132b42d8c5e13a776211
+ns-3 P2P packet ownership patch SHA-256 de096e1cb53b84348c856a6792518dc4e6d54c2f69f0691cfa7630167a277f73
+ns-3 network-order stores patch SHA-256 234d89c5cedc15db23698210a5c720f5eb2514c509b86cd8353ea3b302c53ce2
+5G-LENA stale downlink TEID patch SHA-256 c206c80c047d3f5fa191560161941f2457b0698cac6053987fc900f68919469a
+5G-LENA X2 packet ownership patch SHA-256 768476d35dc55fa2879a327ca4c632001632d06b61f0acfb859385e216807c01
+5G-LENA half-duplex overlap patch SHA-256 8556610e27a6ff0c99c95a6b1343d7861600bddb22637c668b9029f4b5481421
+Study adapter SHA-256 56c76bc4e9303bcbc7207f3b8e73691c9d34d6ce592594b2dfe9f5240b24bff6
+Simulator binary SHA-256 e5464611b9d54f807d21fd2d21f58c3b954bc7de4345ec8b204ee8e49613b7e3
+5G-LENA shared library SHA-256 d87300e7c2823f18087b2ddc17219fe6321cc81043b0eeb6979e9c7e9c3a168d
+g++-14 (Ubuntu 14.2.0-4ubuntu2~24.04.2) 14.2.0
+cmake version 3.28.3
+Python 3.12.3
+No broken requirements found.
+Scenario determinism, original and enhanced policies, delayed planner, rollback, models, matrix and paired analysis passed.

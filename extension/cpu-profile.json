@@ -1,0 +1,19 @@
+{
+  "profile": "i9-14900kf-64gb-cpu",
+  "target_ram_gb": 64,
+  "device": "cpu",
+  "gpu_required": false,
+  "llm": "preserved-v4r-evidence-only",
+  "production_cap_before_qualification": null,
+  "planning_workers": [16, 20, 22, 24],
+  "memory_headroom_fraction": 0.20,
+  "threads_per_worker": 1,
+  "training_allowance_hours": 48,
+  "planning_n": 140,
+  "jobs": 3778,
+  "nominal_arms": 9,
+  "ablation_arms": 8,
+  "stress_profiles": 6,
+  "topologies": [3, 7, 19],
+  "simulation_authorized": false
+}

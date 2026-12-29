@@ -1,6 +1,8 @@
 # Project continuation plan | Extended 5G recovery study (v5)
 
-**Status on 29 December 2026** — Planning checkpoint. No v5 simulations, examples, pilots, training or held-out jobs have run. This is a design and compute budget, not a protocol freeze. Earlier authorizations were for the completed study. The next task is offline reproduction and implementation in an isolated working tree.
+**Current handoff — i9-14900KF, 64 GB, CPU only.** Start with [the new computer guide](extension/I9-CPU.md), [hardware profile](extension/cpu-profile.json) and [resume state](extension/checkpoints/current.json). The v5 design is complete. The next work is E0 offline reproduction and diagnosis. No v5 simulation, model training, pilot or held-out job has run. No launch is authorized by this handoff. The protocol remains open until independent validation.
+
+**Scope lock for the hardware change** — Retain the full E0–E6 design, 3,778 planned jobs, 140 provisional seeds per family, nine nominal policies, eight ablation arms, six stress profiles, longer runs, all three scales and the secondary v4r LLM evidence. Change concurrency or elapsed time if compute is scarce. Preserve the capacity proof, oracle menus, calibration, error checks, power reassessment, tuning budgets and fresh splits. The CPU profile adds no remote service, Colab usage, model server, new planner comparison or GPU dependency. A future fresh LLM comparison needs its own protocol, CPU latency measurements and budget.
 
 **Preservation** — The completed study is [commit 50b3841](https://github.com/shasabbir/cellular-crash-agent/commit/50b3841223a3fec079b1ce4a93593b882c0e9d40). Its [original plan](extension/checkpoints/PLAN-v4.md), [baseline hashes](extension/checkpoints/00-baseline.json), [results](results/nominal-report.md), [delivery record](results/delivery.json), [archive](evidence/index.json), and [13-page paper](paper/manuscript.pdf) remain available. Use [the v5 state file](extension/checkpoints/current.json) for continuation. All instructions below the historical divider apply to earlier versions only.
 
@@ -116,15 +118,17 @@ After measured evidence, revise only in a versioned paper worktree with `paper/m
 
 ## 3. Wall-time and parallelism budget
 
-Run `python extension/estimate.py` from the project root for the [saved calculation](extension/runtime.json). It reads the archived CSV ledgers only. Use `--n 180` to resize, `--workers 20` for a smaller production pool or `--exponent 3.5 --slowdown 1.15` for an adverse scenario. No tool here launches a simulator.
+Use `python3 extension/cpu.py` for the [CPU-only forecast](extension/cpu-budget.json). Set `--workers 20` to cap **both** pilots and production, `--n 180` to resize or `--workers 20 --exponent 3.5 --slowdown 1.15` for an adverse scenario. The [original estimate](extension/runtime.json) keeps its old pilot caps. The new estimator adds any extra pilot waves while retaining every job. Both estimators use saved CSV records only.
 
-**Machine** — i9-14900KF, 24 physical cores and 32 hardware threads, 64 GB host RAM, RTX 4090, WSL configured for 24 logical CPUs and 32 GB RAM. About 859 GB free on D: at planning. The previous 20-worker Qwen pool delivered sustained concurrency. The previous 26 configured workers included waits on a GPU lock. They do not establish 26-way CPU throughput. The v5 simulations should run without an LLM dependency. Reserve the GPU for offline learning, and log contention separately.
+**Target machine** — i9-14900KF, 24 physical cores, 32 hardware threads, 64 GB host RAM, no GPU. Prefer Ubuntu 24.04 x86-64 in Linux storage. Under WSL2 measure the processors, RAM and disk actually available. The original workstation had the same CPU model with a 4090, 24 WSL processors and 32 GB WSL memory. Its planner workers sometimes waited for inference. Previous worker counts do not qualify the new host. For headless operation confirm that unattended boot and remote recovery work before deployment.
+
+**CPU training** — Train the forecaster, action twin, bandit or ranker, and masked constrained PPO locally. Specify CPU explicitly in learning code. Use serial or bounded parallel fits and separate simulation from offline learning and resampling. Preserve the E3 initialization counts, common emulator trajectories and selection criteria. Record threads, numerical libraries, seeds, environment, model, optimizer, RNG, sampler, validation scores and time per epoch. Resume a saved epoch in a new process and compare subsequent outputs on a deterministic fixture before fitting. MPC and all safety checks keep their original solver budgets. If a time limit binds, record the fallback. Do not silently simplify the policy or remove trials.
 
 **Cost anchors** — The v4 nominal triplets took 3 h 37 min with 12 workers because branches could reuse prefixes. V4r took 14 h 49 min across its mixed workloads. Full-length trunk means excluding child wait were 233.76 s (350 three-site B0 records) and 3,152.71 s (42 seven-site P0 records). Their ratio is 13.49. The measurements differ in traffic, controllers, geometry and co-tenancy. Use them as budgeting proxies only. At constant eight users per site a two-point fit gives `T(c) = T(7) * (c/7)^3.071`. This projects **18.79 worker-hours per 40-second 19-site arm**, with no direct measurement yet. A three-arm seed could occupy one worker for 56 hours.
 
 **Accounting** — Budget each policy as a full trajectory. No assumed prefix savings. A replay bundle costs two full runs (anchor plus short branches), compared with roughly 357 CPU seconds per v4 diagnostic job. A 120-second run costs three times a 40-second run. A special 10-second engineering preflight uses a shortened test fixture and no efficacy endpoints. Benchmark actual controller and solver overhead. The model totals 4,486 worker-hours. The ideal arithmetic floor at 24 busy slots is 187 hours, ignoring dependencies and stragglers. The planning reserve is 15% for validation I/O, startups, imbalance and retries. Estimates are scenarios, not confidence intervals.
 
-| Phase | Maximum pooling on current configuration, including reserve |
+| Phase | 24-worker CPU projection, including reserve |
 |---|---:|
 | Engineering and throughput pilots | 31.6 h |
 | Label collection, refresh, transfer development | 11.0 h |
@@ -139,17 +143,17 @@ Rounding affects subtotals. Separate sequential stage queues would cost about 24
 | 24 workers, quadratic 7-to-19 scaling | 129 h / 5.4 d |
 | 24 workers, central extrapolation | 222 h / 9.2 d |
 | 24 workers, 15% longer runtimes in addition to reserve | 255 h / 10.6 d |
-| 20 production workers, central extrapolation | 261 h / 10.9 d |
-| 20 production workers, exponent 3.5 and 15% longer runtimes | 427 h / 17.8 d |
+| 20 workers throughout, central extrapolation | 284 h / 11.8 d |
+| 20 workers throughout, exponent 3.5 and 15% longer runtimes | 466 h / 19.4 d |
 | 24 workers, quartic extrapolation | 436 h / 18.2 d |
 | Hypothetical 32 production workers at unchanged per-worker speed | 178 h / 7.4 d |
 
-The 32-worker line is an optimistic what-if. WSL exposes 24 processors now. No host settings were changed. SMT and memory pressure can erase that gain. The budget excludes software development, sourcing traces, offline training, statistical power resampling, reimplementation after failed gates, manuscript work and unforeseen extra experiments. Reserve roughly **11 days of uninterrupted machine time**, with contingency up to **18 days or more** until the large-topology pilot is measured. This is not an end-to-end delivery deadline.
+The 32-worker line is an optimistic sensitivity test. Select concurrency using measured throughput. Until E2, plan **9.23–11.83 simulation days at 24–20 workers** with historical throughput. At 20 workers the 24 large pilots require a second wave. Reserving an additional **48 hours for CPU training** gives 11.23–13.83 days, with 21.42 days in the adverse 20-worker scenario. The allowance is an unmeasured planning assumption, not a guarantee of GPU parity. Update it after timing the first fit for each method. Extra time is preferable to dropping experiments. Exclude software development, sourcing traces, statistical resampling, failed-gate repairs and manuscript preparation from these totals.
 
 ### Throughput pilot and revision policy
 
 1. For 3 sites measure two full waves at 16, 20, 22 and 24 workers on blocked, matched development fixtures. At 7 sites test 20 and 24. For 19 sites check initialization and per-process memory with two short fixtures, then use the 24 full development slots at the highest safe cap. If memory is uncertain, ramp active workers in that same batch. Do not oversubscribe worker processes or let solver/BLAS threads multiply the cap. Set CPU numerical libraries and per-worker solvers to one thread unless profiling favors another layout.
-2. Select the maximum **verified completed jobs/hour** per topology under stable performance, zero mismatched prefixes, no swap or memory exhaustion, and enough storage for the next wave plus recovery. Measure p50/p95 wall time, simulated seconds/hour, CPU seconds, process-tree memory, WSL available memory, trace bytes, I/O delay and solver time. Keep at least 20% measured memory headroom. Use a weighted slot limit for mixed jobs. When two settings are within 3% choose the lower concurrency. If more host threads are made available, compare 28 and 32 separately before relying on them.
+2. Select the maximum **verified completed jobs/hour** per topology under stable performance, zero mismatched prefixes, no swap or memory exhaustion, and enough storage for the next wave plus recovery. Measure p50/p95 wall time, simulated seconds/hour, CPU seconds, process-tree memory, Linux available memory, cgroup limits, trace bytes, I/O delay and solver time. Keep at least 20% measured memory headroom. Use a weighted slot limit for mixed jobs. When two settings are within 3% choose the lower concurrency. If more host threads are made available, compare 28 and 32 separately before relying on them.
 3. Replace extrapolation with the measured 19-site cost and actual replay multipliers. Recompute the remaining queue by stage at the chosen cap and observed p90 cost. Publish a new checkpoint after pilots and every 10% completion. Flag any estimate drift above 20%. Do not silently reduce sample size, drop difficult families or exchange long jobs for additional small jobs.
 
 ## 4. Persistent checkpoint and recovery contract
@@ -159,7 +163,8 @@ The 32-worker line is an optimistic what-if. WSL exposes 24 processors now. No h
 | Checkpoint | Required saved state | Resume condition |
 |---|---|---|
 | 00 baseline | Parent commit, original plan and hashes of delivered evidence | Complete |
-| 01 design | Work packages, budget, calculator, cumulative state and exclusions | Complete, next E0 |
+| 01 design | Original design and timing model, preserved at tag `omen-v5-design-01` | Complete |
+| 01 CPU handoff | [Linked checkpoint](extension/checkpoints/01-cpu.json), profile, CPU budget and restore tools | Verify on target, then begin E0 |
 | 02 offline evidence | Reanalysis, subgroup diagnostics, novelty matrix, failure ledger | Verify old hashes and claims |
 | 03 implementation | Source and build IDs, dependencies, deterministic tests, geometry, controller ports and solver | Tests pass before pilot |
 | 04 pilots | Per-topology speed, memory, I/O, replay results, selected caps and forecast | Resolve divergence and resource issues |
@@ -170,7 +175,7 @@ The 32-worker line is an optimistic what-if. WSL exposes 24 processors now. No h
 | 09 audit | Recomputed outcomes, locked inference, sensitivity, all exclusions and discrepancy log | Resolve mismatches without outcome-based exclusions |
 | 10 delivery | Paper, sources, data, clean build, archive index, restore test, commit and remote verification | Preserve v4 and v5 independently |
 
-For v5 implementation, write each checkpoint through a temporary file, flush, fsync, then atomically replace the pointer. Keep append-only generation records, a previous-good copy and content hashes. Save each completed seed immediately, heartbeat every 30 seconds, and snapshot training at least every epoch with optimizer, RNG and sampler state. Save fault schedule, exogenous identities, policy settings, simulator seed/run, model, commands, acknowledgements, observations, timing, wall/CPU time, peak RAM and VRAM, exit status, logs and trace bytes. On reboot, validate the freeze and hashes, refuse duplicate live launches, keep failed attempts, and restart an interrupted matched seed from the same configuration. Quarantine a hash mismatch for investigation. Never infer completion from directory existence.
+For v5 implementation, write each checkpoint through a temporary file, flush, fsync, then atomically replace the pointer. Keep append-only generation records, a previous-good copy and content hashes. Save each completed seed immediately, heartbeat every 30 seconds, and snapshot training at least every epoch with optimizer, RNG and sampler state. Save fault schedule, exogenous identities, policy settings, simulator seed/run, model, commands, acknowledgements, observations, timing, wall/CPU time, peak RAM, VRAM marked inapplicable on CPU, exit status, logs and trace bytes. On reboot, validate the freeze and hashes, refuse duplicate live launches, keep failed attempts, and restart an interrupted matched seed from the same configuration. Quarantine a hash mismatch for investigation. Never infer completion from directory existence.
 
 Keep the source and small state manifests versioned. Store compressed, checksummed snapshots of completed blocks outside the working disk when authorized. Test restoration from a fresh checkout and document third-party dependencies. Preserve the original repository's byte-sensitive evidence and source hashes. Never overwrite v4 analysis, change its lock, or mix its records with v5.
 
