@@ -75,6 +75,7 @@ def scenario(j):
              telemetry_delay_epochs=2 if p=='delay' else 0,telemetry_drop_probability=.1 if p=='delay' else 0,
              action_delay_epochs=2 if p=='actuation' else 0,forecast_bias=.15 if p=='noise' else 0,
              epochs=240 if stage=='long' else 80,profile=p)
+    if j['case'] in ('power','offline','handover','debt','rotation'):c.update(force_verification_failure=True)
     if stage=='short19':
         c.update(epochs=20,fault_min_epoch=9,fault_max_epoch=10,fault_epoch=9,recovery_cap_epochs=6)
     # Reuse the pinned generator. Relocate UEs with their sites in ring two.
@@ -111,6 +112,7 @@ def scenario(j):
         if stage=='long':
             ev.extend([(t+60,'restore_site',v,.5),(t+90,'restore_site',v,1),(t+100,'restore_site',w,1)])
     if j['case']=='offline':ev.append((9,'cell_off',0,0))
+    if j['case']=='handover':ev.append((6,'backhaul',v,0))
     ev.sort()
     e['split']=stage
     e['episode_id']=fingerprint({k:e[k] for k in ['users','cells','events','ns_seed','ns_run','fault_epoch']}|{'epochs':c['epochs']})

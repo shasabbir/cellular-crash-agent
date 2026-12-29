@@ -1,0 +1,114 @@
+"""No launches. Replay recorded observations through Python, check static fixtures."""
+import os,sys,tempfile,unittest,math
+from pathlib import Path
+from unittest.mock import patch
+
+import pipeline
+import numpy as np
+from design import (ROOT,V5,ARMS,ABL,LEGACY,read,sha,save,registry,matrix,scenario,require,
+                    fingerprint,FAMILIES)
+from capacity import cut,exact,state,encode,NOOP,menu,label,assess
+from policy import policy,policies
+from episode import paired,cmd,run
+from models import Models
+from telemetry import Observation
+from learning import fit,persist,load,diagnostics,ppo
+from inference import tail,block,data,power,bootstrap
+
+class Offline(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.jobs=matrix()
+        cls.c,cls.e=scenario(next(j for j in cls.jobs if j['stage']=='nominal'))
+        cls.legacy=Models(LEGACY,cls.c)
+        root=ROOT/'runs/final-campaign/nominal'
+        cls.folder=next(iter(sorted(root.glob('cascade-*/P'))))
+        cls.frames=run.read_rows(cls.folder/'telemetry.jsonl')
+    def test_matrix(self):
+        j=registry(self.jobs)
+        self.assertEqual(len(j),3778)
+        self.assertEqual(len(matrix(180)),4058)
+        self.assertEqual(sum(len(x['arms']) for x in j if x['stage']=='nominal'),8820)
+        for stage in ['scale19','short19','pilot19']:
+            c,e=scenario(next(x for x in j if x['stage']==stage))
+            self.assertEqual(len(e['users']),152)
+            self.assertEqual(len({tuple(s) for s in e['cells']}),19)
+            self.assertEqual(sum(math.dist(s,e['cells'][0])<250 for s in e['cells']),7)
+    def test_cut(self):
+        self.assertEqual(cut([],[],[])['flow'],0)
+        self.assertEqual(cut([19],[0],[[0]])['shortfall'],19)
+        self.assertEqual(cut([19,13],[25,25],[[0],[0]])['shortfall'],7)
+        self.assertEqual(cut([19],[10,10],[[0,1]])['shortfall'],0)
+        self.assertFalse(exact([19],[10,10],[[0,1]]))
+        for n in range(21):
+            d,c,links=[19,13],[n,32-n],[[0,1],[1]]
+            if exact(d,c,links):self.assertEqual(cut(d,c,links)['shortfall'],0)
+        f=dict(self.frames[10],cells=[dict(s,battery_j=0) for s in self.frames[10]['cells']])
+        self.assertEqual(assess(f,self.c,self.e)['flow'],0)
+    def test_legacy(self):
+        # Replay historical controller decisions only. No new network observations.
+        for arm in ('P','B2M','B2'):
+            p=self.folder.parent/arm
+            c=read(p/'config.json');e=read(p/'exogenous.json');c['profile']=''
+            ctrl=policy('P4' if arm=='P' else arm,c,e,self.legacy,None,{})
+            for f,d in zip(run.read_rows(p/'telemetry.jsonl'),run.read_rows(p/'decisions.jsonl'),strict=True):
+                v,a,r=ctrl.tick(f);x=d['execution']
+                self.assertEqual((v,vars(a) if v!='none' else None),cmd(d))
+                ctrl.acknowledge(f['epoch'],v,a,x['status'],x['before'],x['after'])
+    def test_replay(self):
+        none=dict(execution=dict(verb='none'))
+        self.assertIsNone(paired(([1],[none]),([1],[none])))
+        with self.assertRaises(ValueError):paired(([1],[none]),([2],[none]))
+        self.assertEqual(paired(([1],[none]),([1],[dict(execution=dict(verb='apply'))])),1)
+    def test_stats(self):
+        x=np.array([1.,2.,3.,4.,5.,6.,7.,8.,9.,10.,11.])
+        self.assertAlmostEqual(tail(x),(11+1)/1.1)
+        a=np.zeros((6,30,2,2));a[:,:,1,0]=1;a[:,:,0,1]=.5
+        self.assertTrue(np.allclose(block(a),[-1,-1,-50]))
+        self.assertTrue(np.allclose(bootstrap(a,101,8),[-1,-1,-50]))
+        with self.assertRaises(ValueError):data([], 'B2',30)
+    def test_train(self):
+        obs=Observation(self.c)
+        for f in self.frames[:12]:obs.update(f)
+        x,_=state(obs,12,self.c,self.e)
+        actions=[NOOP]+menu(obs.latest(),self.c,self.e)[:2]
+        def rows(split,n):
+            return [dict(x=x,z=encode(a,obs.latest(),self.e),kind=label(a),prob=1,split=split,
+                       group=split+str(i),pair=split+str(i),prefix='ok',forecast=[i%2,420,1,0,1,0,0],
+                       outcome=[.5+.1*j,.8,0,.5]) for i in range(n) for j,a in enumerate(actions)]
+        with tempfile.TemporaryDirectory() as td:
+            p=Path(td);sel=rows('select',10)
+            model=fit(rows('fit',40),sel,p)
+            model.calibrate(sel,rows('calibrate',32))
+            persist(p/'model',model)
+            m=load(p/'model',sha(p/'model'))
+            self.assertEqual(diagnostics(m,sel)['seed_groups'],10)
+            for name in set(ARMS+ABL+['tune-'+str(i) for i in range(12)]):
+                ctrl=policy(name,self.c,self.e,self.legacy,m,{})
+                for f in self.frames[:30]:
+                    v,a,r=ctrl.tick(f)
+                    if v!='none':ctrl.acknowledge(f['epoch'],v,a,'rejected',0,0)
+            for j in self.jobs:
+                if j['stage']=='stress' and j['family']=='cascade' and j['index']==0:
+                    c,e=scenario(j);ctrl=policy('V5',c,e,self.legacy,m,{})
+                    for f,t in zip(self.frames[:32],e['delivery']):
+                        v,a,r=ctrl.tick(dict(f,receipt_epoch=t))
+                        if v!='none':ctrl.acknowledge(f['epoch'],v,a,'rejected',0,0)
+            fixture=[(np.eye(2),np.array([1.,0.]))]*10
+            ppo(fixture,771,p,2);resume=ppo(fixture,771,p,4)
+            (p/'restart').mkdir()
+            self.assertTrue(np.array_equal(resume,ppo(fixture,771,p/'restart',4)))
+    def test_integrity(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);j=self.jobs[0];p=pipeline.folder(root,j)
+            save(p/'record',{'seed':1})
+            r=dict(job=fingerprint(j),seal='a',exit_code=0,files={'record':sha(p/'record')})
+            r['digest']=fingerprint(r);save(p/'complete.json',r)
+            self.assertTrue(pipeline.receipt(root,j,'a'))
+            save(p/'record',{'seed':2})
+            with self.assertRaises(ValueError):pipeline.receipt(root,j,'a')
+            with self.assertRaises(FileNotFoundError):pipeline.frozen(root,self.jobs,'a')
+if __name__=='__main__':
+    with patch.object(run,'simulation',side_effect=AssertionError('simulation forbidden')),patch.object(
+        run,'Checkpoint',side_effect=AssertionError('simulation forbidden')):
+        unittest.main(verbosity=2)
