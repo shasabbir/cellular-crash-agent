@@ -1,0 +1,109 @@
+{
+  "contrasts": {
+    "B2": {
+      "variances": {
+        "cascade": [
+          0.5300925925925927,
+          1.4673605590368692
+        ],
+        "cell_outage": [
+          1.125,
+          3.093340977937828
+        ],
+        "backhaul": [
+          9.19618055555556,
+          7.835496327732044
+        ],
+        "surge": [
+          1.566550925925926,
+          9.532312742912657
+        ],
+        "backup": [
+          9.502314814814817,
+          151.99344671639227
+        ]
+      },
+      "proxy": [
+        9.502314814814817,
+        151.99344671639227
+      ],
+      "counts": {
+        "cascade": 12,
+        "cell_outage": 4,
+        "backhaul": 4,
+        "surge": 4,
+        "backup": 4
+      },
+      "nominal": [
+        38,
+        4
+      ],
+      "doubled": [
+        50,
+        6
+      ],
+      "one_second": [
+        13,
+        6
+      ]
+    },
+    "B2M": {
+      "variances": {
+        "cascade": [
+          0.019097222222222234,
+          0.010960297418630702
+        ],
+        "cell_outage": [
+          1.1684027777777788,
+          31.212491426611834
+        ],
+        "backhaul": [
+          12.215277777777779,
+          0.9555755601280282
+        ],
+        "surge": [
+          0.0017361111111110989,
+          1.9290123456790234
+        ],
+        "backup": [
+          1.2008101851851851,
+          82.06786551211711
+        ]
+      },
+      "proxy": [
+        12.215277777777779,
+        82.06786551211711
+      ],
+      "counts": {
+        "cascade": 12,
+        "cell_outage": 4,
+        "backhaul": 4,
+        "surge": 4,
+        "backup": 4
+      },
+      "nominal": [
+        33,
+        3
+      ],
+      "doubled": [
+        47,
+        4
+      ],
+      "one_second": [
+        12,
+        4
+      ]
+    }
+  },
+  "per_family": 50,
+  "delta_s": 0.5,
+  "margin_pp": 5,
+  "expected_loss_pp": 0,
+  "marginal_power": 0.95,
+  "one_sided_alpha": 0.05,
+  "endpoints": [
+    "critical deficit seconds",
+    "ordinary loss percentage points"
+  ],
+  "floor": 50
+}

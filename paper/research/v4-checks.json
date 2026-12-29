@@ -1,0 +1,41 @@
+{
+  "seal": "933f7caaab0a6fd05189016c856831967e2793e1b885948240850675cc5da3f2",
+  "group_counts": [
+    240,
+    30,
+    12,
+    19,
+    30,
+    32
+  ],
+  "critical_difference": -0.8916666666666668,
+  "omit": {
+    "cascade": -1.0989583333333335,
+    "cell_outage": -1.276041666666667,
+    "backhaul": 0.12499999999999999,
+    "surge": -1.1197916666666667,
+    "backup": -1.0885416666666667
+  },
+  "illustrative_exact_limit": 0.14586850331224344,
+  "approximate_marginal_deficit_power": {
+    "B2": {
+      "1": 0.999999693578371,
+      "0.5": 0.9526525742105614,
+      "0.25": 0.5052423901645752
+    },
+    "B2M": {
+      "1": 0.9999998667272979,
+      "0.5": 0.9599767237327079,
+      "0.25": 0.5210468795096331
+    }
+  },
+  "unique_dois": 58,
+  "cited_in_review": 51,
+  "related_types": {
+    "journal-article": 46,
+    "proceedings-article": 5
+  },
+  "table_keys": 12,
+  "oransim_normalized_venue_matches": true,
+  "manuscript_pdf": "4ab1fb8663298723f77c4281c3e44c973175ed8a9884f83f8248b6e3b4a2a8b9"
+}

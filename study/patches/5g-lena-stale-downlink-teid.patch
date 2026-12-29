@@ -1,0 +1,24 @@
+diff --git a/model/nr-epc-sgw-application.cc b/model/nr-epc-sgw-application.cc
+index 048110cf81ade0f0e4dc43df4f106742b12a1c0f..54110ab7065f47458b093017a06a133f89220987 100644
+--- a/model/nr-epc-sgw-application.cc
++++ b/model/nr-epc-sgw-application.cc
+@@ -135,9 +135,16 @@ NrEpcSgwApplication::RecvFromS5uSocket(Ptr<Socket> socket)
+     packet->RemoveHeader(gtpu);
+     uint32_t teid = gtpu.GetTeid();
+ 
+-    Ipv4Address gnbAddr = m_gnbByTeidMap[teid];
+-    NS_LOG_DEBUG("gNB " << gnbAddr << " TEID " << teid);
+-    SendToS1uSocket(packet, gnbAddr, teid);
++    const auto gnb = m_gnbByTeidMap.find(teid);
++    // A downlink packet may arrive after the corresponding flow has been released.
++    if (gnb == m_gnbByTeidMap.end())
++    {
++        NS_LOG_DEBUG("Discarding downlink packet for an unknown TEID " << teid);
++        return;
++    }
++
++    NS_LOG_DEBUG("gNB " << gnb->second << " TEID " << teid);
++    SendToS1uSocket(packet, gnb->second, teid);
+ }
+ 
+ void

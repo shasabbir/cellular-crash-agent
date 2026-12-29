@@ -1,0 +1,212 @@
+{
+  "base-development": {
+    "content_sha256": "76c914d6ccf514d403af5b281b0f3c416d205fda47927fc1b8fa729973847f1d",
+    "files": 49478,
+    "parts": [
+      {
+        "bytes": 39845888,
+        "file": "base-development.tar.xz.001",
+        "sha256": "a53c46b7dd04533a32c700309a3b01f80d5ecc026d9e45198c86738150ee73a7"
+      },
+      {
+        "bytes": 17922336,
+        "file": "base-development.tar.xz.002",
+        "sha256": "182153b321a8da778c16baaad48f79a2db880fb67a7be5674d407cb23de568da"
+      }
+    ],
+    "raw_bytes": 1113018164,
+    "review": []
+  },
+  "development": {
+    "content_sha256": "9bb90821026b25cafa44273a27dde9751c7289d4679a76da5d83199834e1e46b",
+    "files": 7156,
+    "parts": [
+      {
+        "bytes": 34119320,
+        "file": "development.tar.xz.001",
+        "sha256": "3be5b0e774f39c725d45cfa4f689ee0b20a63cd5763d87c8bfbc4c7635d2f9c4"
+      }
+    ],
+    "raw_bytes": 385474077,
+    "review": []
+  },
+  "diagnostics-and-ops": {
+    "content_sha256": "9d7af4ab20d72c26636b4a4f9e93514af086c9ec07e9659c507968072798d548",
+    "files": 6162,
+    "parts": [
+      {
+        "bytes": 7144996,
+        "file": "diagnostics-and-ops.tar.xz.001",
+        "sha256": "b14ef3051cabf56a9f27429943eb421bbf9fefc0e647d1794ac42d71e7048e02"
+      }
+    ],
+    "raw_bytes": 135357965,
+    "review": []
+  },
+  "engineering": {
+    "content_sha256": "15359ba9b61aea368e820c67a5b897443f2768e0a401bf63bd9ab2d5a4114df8",
+    "files": 5475,
+    "parts": [
+      {
+        "bytes": 418024,
+        "file": "engineering.tar.xz.001",
+        "sha256": "828468a92faf420e0837237436024e4a604bb362c3e94986791b18ad0f4dd843"
+      }
+    ],
+    "raw_bytes": 25776533,
+    "review": []
+  },
+  "feasibility": {
+    "content_sha256": "5366bcdb0e79899514db5ed3105aefabb7b22bc4f86249f7e832802795119a70",
+    "files": 1216,
+    "parts": [
+      {
+        "bytes": 3583284,
+        "file": "feasibility.tar.xz.001",
+        "sha256": "aac253434f9b768bc1c21f15b02c15a836393f3b3115e7ffa3aa8718359b23b1"
+      }
+    ],
+    "raw_bytes": 52415217,
+    "review": []
+  },
+  "nominal": {
+    "content_sha256": "40592dccbd5af3225c17248eba76f403eb7e2f8a440779a398464b0633fdbdac",
+    "files": 12952,
+    "parts": [
+      {
+        "bytes": 39845888,
+        "file": "nominal.tar.xz.001",
+        "sha256": "e0bb7a1f8f43a43f60755bd0965f50186f63178b2640aa838fdfbdee74f5a511"
+      },
+      {
+        "bytes": 25020484,
+        "file": "nominal.tar.xz.002",
+        "sha256": "715306f4c36ed957b0e5d34e0730d89683186caf3628023e62228955d37c6d72"
+      }
+    ],
+    "raw_bytes": 799194001,
+    "review": []
+  },
+  "planner-ablation": {
+    "content_sha256": "9d68b9df65c141c3a0d40ddd7f96369a55ce6270efd699fb4cefc1d7a11b803a",
+    "files": 2773,
+    "parts": [
+      {
+        "bytes": 9606424,
+        "file": "planner-ablation.tar.xz.001",
+        "sha256": "8d8f9ae3977a98d63a5a798abdc10f4f15cc95f21e6e7af3d800100bd1a1a5e7"
+      }
+    ],
+    "raw_bytes": 180578022,
+    "review": []
+  },
+  "planner-alternate": {
+    "content_sha256": "59c595bc5a2b377b4ef408a0d61e0bc7c68736df2ed9c2c9bd564aa111bd6e7b",
+    "files": 1397,
+    "parts": [
+      {
+        "bytes": 5926060,
+        "file": "planner-alternate.tar.xz.001",
+        "sha256": "e9b6a5e71c24b44c2a113085439eb372827f3a4cc1257ab46f1fc16f15eda9bc"
+      }
+    ],
+    "raw_bytes": 69676161,
+    "review": []
+  },
+  "planner-companion": {
+    "content_sha256": "df9005827ab6225195f1238a62f3783c4d2128c18954c6fbcf2bf005be223e64",
+    "files": 25551,
+    "parts": [
+      {
+        "bytes": 39845888,
+        "file": "planner-companion.tar.xz.001",
+        "sha256": "038c9b1e647398fd572134a3f1d836e186877a51da100ccc1835fac8f5dc275a"
+      },
+      {
+        "bytes": 38294264,
+        "file": "planner-companion.tar.xz.002",
+        "sha256": "5a9048879294bfb5c8d7ba50724238a9ae101d374c9ca35e4c3c567788e24213"
+      }
+    ],
+    "raw_bytes": 1665095032,
+    "review": []
+  },
+  "planner-ops": {
+    "content_sha256": "364f5c5f8020887bce3b13528fbc237bd465ac2f46abe8a2c53e114c2ef3f488",
+    "files": 633,
+    "parts": [
+      {
+        "bytes": 182716,
+        "file": "planner-ops.tar.xz.001",
+        "sha256": "a4b26d2200218067418b57bbcb6aa2c706b1e6ca9ef12cac45f966553b93e942"
+      }
+    ],
+    "raw_bytes": 3660704,
+    "review": []
+  },
+  "planner-robustness": {
+    "content_sha256": "dd5c9550c1be70a0a1f36c2b47243e748ddbff5e4d3b7ee39af7d909bce4df2e",
+    "files": 6428,
+    "parts": [
+      {
+        "bytes": 15736476,
+        "file": "planner-robustness.tar.xz.001",
+        "sha256": "ebcc8b99d216d7f822564d40075531de40069761885cab725146381ac2a31605"
+      }
+    ],
+    "raw_bytes": 412334477,
+    "review": []
+  },
+  "planner-scale": {
+    "content_sha256": "5dd215248cf6b2c13b97f9c1005c1d36d5a43d3b0946fa0db259ca118b0aa845",
+    "files": 1681,
+    "parts": [
+      {
+        "bytes": 26339928,
+        "file": "planner-scale.tar.xz.001",
+        "sha256": "79f50d1081d1ad1af08945b8cd34c2ef3f86c87c55fb939f3d6cab43af4caf07"
+      }
+    ],
+    "raw_bytes": 261159229,
+    "review": []
+  },
+  "protocols": {
+    "content_sha256": "1278bc855a0b53921b58c741c763210714d17f17c4225e8f60945ac56a5caec2",
+    "files": 174,
+    "parts": [
+      {
+        "bytes": 722684,
+        "file": "protocols.tar.xz.001",
+        "sha256": "794bfff2922deb1ffa81a6ca1bdb924261402d302b7a5ed1a7303bdd397abdbd"
+      }
+    ],
+    "raw_bytes": 17193379,
+    "review": []
+  },
+  "readiness": {
+    "content_sha256": "96cb15954c09898263fc76d8a71848ca0b7888e8f80f239ca663660c26a2278f",
+    "files": 1795,
+    "parts": [
+      {
+        "bytes": 32532448,
+        "file": "readiness.tar.xz.001",
+        "sha256": "0afae3958e3bf53e210def7d89f16bcdce9073772e43d2577e80bbfa264d53cb"
+      }
+    ],
+    "raw_bytes": 425869301,
+    "review": []
+  },
+  "retired-planners": {
+    "content_sha256": "6862cc1bd24c23ac9224e083ad0675bc12f111feb6dde1f35e84d6504a090c31",
+    "files": 1653,
+    "parts": [
+      {
+        "bytes": 6567788,
+        "file": "retired-planners.tar.xz.001",
+        "sha256": "a9c4ad2c381ef9d784a8a1128e7ca029f4bc4bd7f88864109c1ffabb36c505e8"
+      }
+    ],
+    "raw_bytes": 110861437,
+    "review": []
+  }
+}

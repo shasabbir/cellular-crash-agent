@@ -3,6 +3,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs,tabularx,array}
 \usepackage{cite}
+\usepackage{graphicx}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
 \usepackage[hidelinks,pdfusetitle]{hyperref}
@@ -18,25 +19,26 @@
   flowlabel/.style={font=\scriptsize,align=center,fill=white,inner sep=1.5pt}
 }
 
-\title{Forecast-Guided and Verified Disaster Recovery\\ in 5G Networks Using an Agentic Digital Twin}
+\title{Separating Action Selection from Traffic Admission in Digital-Twin Control for 5G Disaster Recovery}
 \author{Sabbir~Hossain and Pritam~Banik}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Cellular disasters can interrupt critical flows, leave radios isolated by backhaul failures, and shift demand onto surviving cells. This article proposes a recovery controller for a simulated 5G New Radio network. It forecasts near-term service degradation, predicts the effects of a finite set of recovery actions with a telemetry-synchronized digital twin, and checks observed service after execution. The controller can defer uncertain actions and revert feasible configuration changes when service or operating limits are breached. The methodology specifies scenario generation, matched action replays, grouped data partitions, and paired evaluation against reactive controls and component ablations. The primary comparison will test whether the full controller reduces capped recovery time while keeping service loss for previously unaffected users within a preset margin.
+A cellular recovery controller can improve service by selecting better interventions or by changing how surviving sites admit traffic. Distinguishing these effects is essential when emergency traffic competes with ordinary users after a disaster. We develop a controller that learns action effects from paired continuations of a live 5G New Radio simulator, screens interventions against calibrated service thresholds, and verifies delivery after execution. Under sustained overload, it rotates admission priority among ordinary users. We evaluated 300 held-out disruptions across six failure families and 50 clean controls. Relative to a forecast-triggered strict-priority heuristic, the controller reduced mean critical-service deficit by 0.342 equivalent seconds over a 24-second window and increased ordinary attainment by 6.33 percentage points. With the same rotating scheduler and radio correction in both policies, ordinary attainment improved by 2.47 points, while the critical-deficit difference was uncertain (95\% interval from $-0.338$ to $+0.056$ seconds). Omitting backhaul failures reversed both mean deficit differences. An exploratory comparison found little effect of delayed language-model advice. The results show how scheduler matching and failure-specific analysis change the interpretation of twin-guided recovery.
 \end{abstract}
 
 \begin{IEEEkeywords}
-5G New Radio, agentic control, digital twins, disaster recovery, network resilience, radio access networks.
+5G New Radio, agentic AI, digital twins, disaster recovery, large language models, network resilience, radio access networks.
 \end{IEEEkeywords}
 
 \input{sections/introduction}
 \input{sections/related-work}
 \input{sections/methodology}
+\input{sections/results}
+\input{sections/discussion}
 
-\IEEEtriggeratref{42}
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 \end{document}

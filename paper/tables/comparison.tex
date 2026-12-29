@@ -1,24 +1,27 @@
 \begin{table*}[!t]
-\caption{Scope and Evidence in Closely Related Studies}
+\caption{Comparison of Closely Related Studies}
 \label{tab:prior}
 \centering
 \footnotesize
 \setlength{\tabcolsep}{5pt}
-\renewcommand{\arraystretch}{1.19}
-\begin{tabularx}{\textwidth}{@{}p{0.165\textwidth}Y Y Y@{}}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.125\textwidth}
+  >{\raggedright\arraybackslash}p{0.140\textwidth}Y Y Y@{}}
 \toprule
-\textbf{Study} & \textbf{Method or decision} & \textbf{Evaluation setting or evidence} & \textbf{Distinction relevant to this study} \\
+\textbf{Study} & \textbf{Problem} & \textbf{Method} & \textbf{Evaluation setting} & \textbf{Relation to this study}\\
 \midrule
-Weedage et al. \cite{roaming} & National roaming as a resilience mechanism & Country-scale model informed by public infrastructure and population data & Models inter-operator access. We study reversible control within one RAN.\\
-Cell outage in NOMA \cite{noma} & Heuristic user association with neural power allocation & Numerical evaluation of compensation after a failed cell in a NOMA network & Informs the compensation action set. Our comparison isolates pre-action screening and rollback.\\
-Pijnappel et al. \cite{pijnappel} & Ground-cell compensation combined with drone placement & Comparative evaluation of service coverage in emergency scenarios & Adds aerial infrastructure. Our primary comparisons hold recovery assets fixed.\\
-Sheng et al. \cite{sheng} & Disaster resistance via network capacity scalability and UAV-assisted compensation & Analysis and simulation of disaster-affected capacity and burst traffic & Uses spatial service capacity. Our primary endpoint is sustained recovery of designated critical flows over time.\\
-Raza et al. \cite{raza} & Enhanced XGBoost for fault detection and actor--critic power/tilt compensation & Dense-network outage experiments that account for users of compensating cells & Shares the concern for neighboring users. We test an action-conditioned twin and post-action reversion.\\
-Othman et al. \cite{othman} & Twin-enabled outage detection and threshold-triggered UAV-assisted uplink power allocation & Synthetic visual and radio-consistent labels, surrogate channels, and modeled macro-cell outages & Closest joint outage/twin design. We rank several ground-network actions and separately test rollback under late observations.\\
-Ndikumana et al. \cite{fixedtwin} & Twin-backed closed loops for energy-aware fixed wireless access & Evaluation of rural O-RAN fixed wireless resource management & Shows a twin-backed control design for energy and resource use. Our update and rollback decisions are evaluated during disruptions.\\
-Huang et al. \cite{huang} & RAN twin with modeling, optimization, and field trials & Field tests centered on user data rates and energy efficiency & Provides field evidence for the twin paradigm. Our scenario-driven comparison targets time to critical-service recovery.\\
-Polese et al. \cite{colosseum} & Colosseum hardware-in-the-loop Open RAN experimentation & Wireless emulation and examples of programmable RAN control & Platform evidence for testing. We evaluate a specific recovery policy in software simulation.\\
-rApp validation framework \cite{valrapp} & RAN-emulator integration and closed-loop rApp validation & Functional validation of an energy-saving rApp & Tests application behavior before deployment. We also test post-action monitoring and reversal as part of an outage policy.\\
+Sheng et al. \cite{sheng} & Disaster capacity and burst demand & Network capacity scalability and UAV compensation & Analytical and simulated cellular disasters & Motivates coverage and capacity variation and the recovery objective.\\
+Raza et al. \cite{raza} & Cell outage compensation & Enhanced XGBoost and actor--critic power and tilt control & Single and multiple outage simulation with fairness & Motivates a strong deterministic/learned comparator and protected service.\\
+Othman et al. \cite{othmansync} & Post-disaster twin accuracy and allocation & Joint synchronization, association and uplink power optimization & Post-disaster wireless model under synchronization and resource constraints & Shares disaster twin setting. We assess action-conditioned risk and observed recovery.\\
+Y. Huang et al. \cite{huang} & RAN energy and throughput & AI-enabled RAN twin and multiobjective optimization & Live mobile-network field tests & Establishes closed-loop twin precedent. We evaluate packet-level disaster recovery.\\
+Brach del Prever et al. \cite{pacifista} & O-RAN control conflicts & Sandbox profiling and statistical conflict scoring & Colosseum and OpenRAN Gym & Motivates action screening and measurement of collateral degradation.\\
+Chatzistefanidis and Nikaein \cite{symbiotic} & Trustworthy agentic RAN optimization & LLMs with numerical optimization and SLA agents & OAI/FlexRIC testbed with mobility channel data & Motivates matched optimizer and model-efficiency comparisons.\\
+Wu et al. \cite{llmxapp} & Intent-driven slice allocation & Prompted LLM xApp resource decisions & OAIC testbed with allocation baselines & Demonstrates LLM control. We evaluate recovery and harm constraints.\\
+L. Huang et al. \cite{huangrecovery} & AI-native performance recovery & LLM diagnosis and interaction-based learning & Network-supported real-time 3D reconstruction & Establishes agentic recovery precedent. We test cellular service and reversible controls.\\
+Fan et al. \cite{fanagent} & Safe energy-efficient RAN control & Agentic intent processing, forecasting and DT validation & 5G OAI network-in-a-box and VIAVI AI-RSG & Shares agentic twin architecture. We evaluate incremental LLM recovery benefit.\\
+Cakir et al. \cite{cakirhandover} & Handover validity under signaling delay & Generative what-if execution-time validation & ns-3/5G-LENA traces and OAI signaling & Motivates delay-aware revalidation of heterogeneous recovery actions.\\
+Salmi et al. \cite{salmi} & Conflict and intent orchestration & Adaptive conflict arbitration and LLM intent translation & Measurement-based O-RAN architecture evaluation & Motivates a fast deterministic controller and deferred planner.\\
+M{\'e}twalli et al. \cite{mito} & Cross-domain service assurance & Physics-gated multi-domain twin orchestration & Trace-driven delay, missingness and robustness tests & Motivates calibrated screening, uncertainty and actual service verification.\\
 \bottomrule
 \end{tabularx}
 \end{table*}

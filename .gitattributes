@@ -1,0 +1,10 @@
+/study/** -text
+/runs/** -text
+/.work/** -text
+/results/** -text
+/paper/** -text
+/evidence/** -text
+/evidence/*.xz.* binary
+*.zip binary
+*.pdf binary
+*.png binary

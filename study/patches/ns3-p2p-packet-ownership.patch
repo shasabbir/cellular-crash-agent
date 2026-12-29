@@ -1,0 +1,15 @@
+diff --git a/src/point-to-point/model/point-to-point-net-device.cc b/src/point-to-point/model/point-to-point-net-device.cc
+index 2073a536c23cd462569b4f9dfdb9fec92c6f4461..54a526a02ebfb4dd8f6762914663fa00c6fefd70 100644
+--- a/src/point-to-point/model/point-to-point-net-device.cc
++++ b/src/point-to-point/model/point-to-point-net-device.cc
+@@ -521,6 +521,10 @@ PointToPointNetDevice::Send(Ptr<Packet> packet, const Address& dest, uint16_t pr
+         return false;
+     }
+ 
++    // Isolate the queued PPP frame from subsequent mutation of the caller's
++    // packet during synchronous forwarding or a radio bearer path switch.
++    packet = packet->Copy();
++
+     //
+     // Stick a point to point protocol header on the packet in preparation for
+     // shoving it out the door.

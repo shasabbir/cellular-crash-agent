@@ -1,0 +1,36 @@
+{
+  "utc": "2026-12-29T01:06:26.489436+00:00",
+  "stage": "clean_restore_and_reanalysis_verified",
+  "individual_jobs": 994,
+  "records": 4596,
+  "raw_and_auxiliary_files": 124524,
+  "compressed_bytes": 343654896,
+  "isolated_build_pages": 13,
+  "rendered_page_comparison": "match (550 px)",
+  "recomputed_files": [
+    "results/verification.json",
+    "results/records.csv",
+    "results/disrupted.csv",
+    "results/calls.csv",
+    "results/diagnostic-actions.csv",
+    "paper/figures/effects.csv",
+    "paper/figures/trajectory.csv",
+    "results/additional.json"
+  ],
+  "hashes": {
+    "results/verification.json": "473ae7d3b0576b51042e7017c0b544c4ef8544de92b5765a70d7ea49bf501a64",
+    "results/records.csv": "9c2f5dfad8f1d13dc6186fed10ce0720a54053f376feec2b63f58f9d8de80a0e",
+    "results/disrupted.csv": "df4d593975b293cf579843a235ac5b1b86b188028dfa619909f28d7acff7e355",
+    "results/calls.csv": "472607859e47bdc88597922f8fdf842f7b38b1efde07bd730285c3bda4c349b8",
+    "results/diagnostic-actions.csv": "96cc9ff69852aff0799893888254acb919536cdf46c7e195c3b59eb34e3b338f",
+    "paper/figures/effects.csv": "1cec36da2b079a24317a6c305bb2633ee208f3064095e315f18c41b210b16bb3",
+    "paper/figures/trajectory.csv": "233c82efe01c6bbeb8c5a3d4b4dfdd1fef2a630d66883bac04052382ee1a9778",
+    "results/additional.json": "192dc02858331f971b8fb42442831374b4441c161e961eb6a54d0efba59484e0",
+    "paper/manuscript.tex": "fb8275c873d224c779b62e1046cf135aaea26a24804b69f6b6773d11e804b7e1",
+    "paper/manuscript.pdf": "22986b01cb7e0f0e75f805159f6938c472e1ffa216a0c48667a4a3722116e7d7",
+    "paper/manuscript-source.zip": "4abd7b58304a3b6c097894be70062441d7b6cb97ee97bf19d4b58735def037b9",
+    "evidence/index.json": "dc9417327362312c4f3eb9bc08ba3f0fbbee8ad98ede7b09f98349fc7c17be2f",
+    "results/nominal-analysis.json": "ecb137cb5517fc5fd3ac0a11365882104f09e1c0765fa21c1aca8a67328cabbd",
+    "results/companion-analysis.json": "0f2d73fdd4a37fc8e1b6890642779744af8e766ccd9ae9b5e61cff35af93825e"
+  }
+}

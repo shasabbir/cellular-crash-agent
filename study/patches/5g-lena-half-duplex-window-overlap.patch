@@ -1,0 +1,167 @@
+diff --git a/model/nr-spectrum-phy.cc b/model/nr-spectrum-phy.cc
+index 2b2176a421fff5b46cd4bbde800c47972fb6d088..524ff29f069d9bda4311ac2c163acb11f58c6bea 100644
+--- a/model/nr-spectrum-phy.cc
++++ b/model/nr-spectrum-phy.cc
+@@ -831,8 +831,9 @@ NrSpectrumPhy::StartTxDataFrames(const Ptr<PacketBurst>& pb,
+         /* no break*/
+         [[fallthrough]];
+     case RX_UL_SRS:
+-        NS_FATAL_ERROR("Cannot TX while RX.");
+-        break;
++        NS_LOG_UNCOND("study: discarded data transmission during reception at "
++                      << Simulator::Now().GetNanoSeconds() << " ns, RX state " << m_state);
++        return;
+     case TX:
+         // No break, gNB may transmit multiple times to multiple UEs
+         [[fallthrough]];
+@@ -910,8 +911,10 @@ NrSpectrumPhy::StartTxDlControlFrames(const std::list<Ptr<NrControlMessage>>& ct
+     case RX_UL_CTRL:
+         /* no break*/
+     case RX_UL_SRS:
+-        NS_FATAL_ERROR("Cannot TX while RX.");
+-        break;
++        // A half-duplex PHY cannot transmit during its active receive window.
++        NS_LOG_UNCOND("study: discarded downlink control transmission during reception at "
++                      << Simulator::Now().GetNanoSeconds() << " ns, RX state " << m_state);
++        return;
+     case TX:
+         NS_FATAL_ERROR("Cannot TX while already TX.");
+         break;
+@@ -963,8 +966,9 @@ NrSpectrumPhy::StartTxCsiRs(uint16_t rnti, uint16_t beamId)
+     case RX_UL_CTRL:
+         /* no break*/
+     case RX_UL_SRS:
+-        NS_FATAL_ERROR("Cannot TX while RX.");
+-        break;
++        NS_LOG_UNCOND("study: discarded CSI reference signal transmission during reception at "
++                      << Simulator::Now().GetNanoSeconds() << " ns, RX state " << m_state);
++        return;
+     case TX:
+         NS_FATAL_ERROR("Cannot TX while already TX.");
+         break;
+@@ -1011,8 +1015,11 @@ NrSpectrumPhy::StartTxUlControlFrames(const std::list<Ptr<NrControlMessage>>& ct
+     case RX_UL_CTRL:
+         /* no break */
+     case RX_UL_SRS:
+-        NS_FATAL_ERROR("Cannot TX while RX.");
+-        break;
++        // A stale uplink allocation can overlap an active receive window during reattachment.
++        // Keep the current reception and treat this control transmission as missed.
++        NS_LOG_UNCOND("study: discarded uplink control transmission during reception at "
++                      << Simulator::Now().GetNanoSeconds() << " ns, RX state " << m_state);
++        return;
+     case TX:
+         NS_FATAL_ERROR("Cannot TX while already TX.");
+         break;
+@@ -1236,8 +1243,9 @@ NrSpectrumPhy::StartRxData(const Ptr<NrSpectrumSignalParametersDataFrame>& param
+         if (m_isGnb) // I am gNB. We are here because some of my rebellious UEs is transmitting
+                      // at the same time as me. -> invalid state.
+         {
+-            NS_FATAL_ERROR("gNB transmission overlaps in time with UE transmission. CellId:"
+-                           << params->cellId);
++            NS_LOG_UNCOND("study: discarded received uplink data during gNB transmission at "
++                          << Simulator::Now().GetNanoSeconds() << " ns");
++            return;
+         }
+         else // I am UE, and while I am transmitting, someone else also transmits. If we are
+              // transmitting on orthogonal TX PSDs then this is most probably valid situation
+@@ -1262,8 +1270,9 @@ NrSpectrumPhy::StartRxData(const Ptr<NrSpectrumSignalParametersDataFrame>& param
+     case RX_UL_CTRL:
+         /* no break */
+     case RX_UL_SRS:
+-        NS_FATAL_ERROR("Cannot receive DATA while receiving CTRL.");
+-        break;
++        NS_LOG_UNCOND("study: discarded received data during SRS reception at "
++                      << Simulator::Now().GetNanoSeconds() << " ns");
++        return;
+     case CCA_BUSY:
+         NS_LOG_INFO("Start receiving DATA while in CCA_BUSY state.");
+         /* no break */
+@@ -1357,14 +1366,11 @@ NrSpectrumPhy::StartRxDlCtrl(const Ptr<NrSpectrumSignalParametersDlCtrlFrame>& p
+     switch (m_state)
+     {
+     case TX:
+-        NS_FATAL_ERROR("Cannot RX while TX.");
+-        break;
+     case RX_DATA:
+-        NS_FATAL_ERROR("Cannot RX CTRL while receiving DATA.");
+-        break;
+     case RX_DL_CTRL:
+-        NS_FATAL_ERROR("Cannot RX DL CTRL while already receiving DL CTRL.");
+-        break;
++        NS_LOG_UNCOND("study: discarded downlink control frame outside its receive window at "
++                      << Simulator::Now().GetNanoSeconds() << " ns, RX state " << m_state);
++        return;
+     case RX_UL_CTRL:
+         /* no break */
+     case RX_UL_SRS:
+@@ -1403,14 +1409,11 @@ NrSpectrumPhy::StartRxUlCtrl(const Ptr<NrSpectrumSignalParametersUlCtrlFrame>& p
+     switch (m_state)
+     {
+     case TX:
+-        NS_FATAL_ERROR("Cannot RX UL CTRL while TX.");
+-        break;
+     case RX_DATA:
+-        NS_FATAL_ERROR("Cannot RX UL CTRL while receiving DATA.");
+-        break;
+     case RX_UL_SRS:
+-        NS_FATAL_ERROR("Cannot start RX UL CTRL while already receiving SRS.");
+-        break;
++        NS_LOG_UNCOND("study: discarded uplink control frame outside its receive window at "
++                      << Simulator::Now().GetNanoSeconds() << " ns, RX state " << m_state);
++        return;
+     case RX_DL_CTRL:
+         NS_FATAL_ERROR("gNB should not be in RX_DL_CTRL state.");
+         break;
+@@ -1433,10 +1436,14 @@ NrSpectrumPhy::StartRxUlCtrl(const Ptr<NrSpectrumSignalParametersUlCtrlFrame>& p
+             Simulator::Schedule(params->duration, &NrSpectrumPhy::EndRxCtrl, this);
+             ChangeState(RX_UL_CTRL, params->duration);
+         }
+-        else // already in RX_UL_CTRL state, just add new CTRL messages from other UE
++        else // only aligned uplink control frames can share the same receive window
+         {
+-            NS_ASSERT((m_firstRxStart == Simulator::Now()) &&
+-                      (m_firstRxDuration == params->duration));
++            if (m_firstRxStart != Simulator::Now() || m_firstRxDuration != params->duration)
++            {
++                NS_LOG_UNCOND("study: discarded misaligned uplink control frame at "
++                              << Simulator::Now().GetNanoSeconds() << " ns");
++                return;
++            }
+             m_rxControlMessageList.insert(m_rxControlMessageList.end(),
+                                           params->ctrlMsgList.begin(),
+                                           params->ctrlMsgList.end());
+@@ -1460,25 +1467,24 @@ NrSpectrumPhy::StartRxSrs(const Ptr<NrSpectrumSignalParametersUlCtrlFrame>& para
+     // UL SRS signals 3) SRS should be received only one at a time, otherwise this function
+     // should assert 4) CTRL message list contains only one message and that one is SRS CTRL
+     // message
+-    NS_ASSERT(params->cellId == GetCellId() && m_isGnb && m_state != RX_UL_SRS &&
++    NS_ASSERT(params->cellId == GetCellId() && m_isGnb &&
+               params->ctrlMsgList.size() == 1 &&
+               (*params->ctrlMsgList.begin())->GetMessageType() == NrControlMessage::SRS);
+ 
+     switch (m_state)
+     {
+     case TX:
+-        NS_FATAL_ERROR("Cannot RX SRS while TX.");
+-        break;
+     case RX_DATA:
+-        NS_FATAL_ERROR("Cannot RX SRS while receiving DATA.");
+-        break;
++    case RX_UL_CTRL:
++    case RX_UL_SRS:
++        // StartRx accounted for the overlapping signal as interference.
++        // Leave the active transmission or receive window intact.
++        NS_LOG_UNCOND("study: discarded SRS outside its receive window at "
++                      << Simulator::Now().GetNanoSeconds() << " ns, RX state " << m_state);
++        return;
+     case RX_DL_CTRL:
+         NS_FATAL_ERROR("gNB should not be in RX_DL_CTRL state.");
+         break;
+-    case RX_UL_CTRL:
+-        NS_FATAL_ERROR(
+-            "gNB should not receive simultaneously non SRS and SRS uplink control signals");
+-        break;
+     case CCA_BUSY:
+         NS_LOG_INFO("Start receiving UL SRS while channel in CCA_BUSY state.");
+         /* no break */

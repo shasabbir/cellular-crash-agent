@@ -1,0 +1,59 @@
+{
+  "utc": "2026-12-29T00:48:32.172679+00:00",
+  "seal": "933f7caaab0a6fd05189016c856831967e2793e1b885948240850675cc5da3f2",
+  "amendment": "c884275b1a2ba29bdfb3650f4ced40b4cb9771645dc4d53033d106f3dbdb6abe",
+  "stages": {
+    "nominal": {
+      "done": 350,
+      "total": 350,
+      "errors": [],
+      "checkpoint": "runs\\final-campaign\\nominal\\checkpoint.json",
+      "last": "2026-12-28T10:02:29.851429+00:00"
+    },
+    "companion": {
+      "done": 350,
+      "total": 350,
+      "errors": [],
+      "checkpoint": "D:\\Sabbir\\M\\cellular-crash-agent\\runs\\planner-v4r\\companion\\checkpoint.json",
+      "last": "2026-12-29T00:23:17.493018+00:00"
+    },
+    "diagnostics": {
+      "done": 42,
+      "total": 42,
+      "errors": [],
+      "checkpoint": "runs\\final-campaign\\diagnostics\\checkpoint.json",
+      "last": "2026-12-28T07:31:48.563714+00:00"
+    },
+    "robustness": {
+      "done": 126,
+      "total": 126,
+      "errors": [],
+      "checkpoint": "D:\\Sabbir\\M\\cellular-crash-agent\\runs\\planner-v4r\\robustness\\checkpoint.json",
+      "last": "2026-12-29T00:09:51.602941+00:00"
+    },
+    "ablation": {
+      "done": 42,
+      "total": 42,
+      "errors": [],
+      "checkpoint": "D:\\Sabbir\\M\\cellular-crash-agent\\runs\\planner-v4r\\ablation\\checkpoint.json",
+      "last": "2026-12-29T00:11:56.439806+00:00"
+    },
+    "alternate": {
+      "done": 42,
+      "total": 42,
+      "errors": [],
+      "checkpoint": "D:\\Sabbir\\M\\cellular-crash-agent\\runs\\planner-v4r\\alternate\\checkpoint.json",
+      "last": "2026-12-29T00:47:55.609457+00:00"
+    },
+    "scale": {
+      "done": 42,
+      "total": 42,
+      "errors": [],
+      "checkpoint": "D:\\Sabbir\\M\\cellular-crash-agent\\runs\\planner-v4r\\scale\\checkpoint.json",
+      "last": "2026-12-28T22:37:45.867785+00:00"
+    }
+  },
+  "active": {},
+  "free": 867366711296,
+  "gpu_mib_util_pct_watts": "18966, 0, 38.72"
+}

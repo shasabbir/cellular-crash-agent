@@ -1,0 +1,287 @@
+{
+  "actions": {
+    "cell_outage-P": {
+      "priority": 26,
+      "handover": 8
+    },
+    "cell_outage-B2": {
+      "priority": 169,
+      "handover": 21,
+      "power": 3
+    },
+    "cell_outage-B2M": {
+      "priority": 169,
+      "handover": 21,
+      "power": 3
+    },
+    "cascade-P": {
+      "priority": 60,
+      "power": 90,
+      "handover": 1
+    },
+    "cascade-B2": {
+      "priority": 157,
+      "power": 29,
+      "handover": 3
+    },
+    "cascade-B2M": {
+      "priority": 99,
+      "power": 77,
+      "handover": 3
+    },
+    "backhaul-P": {
+      "handover": 167
+    },
+    "backhaul-B2": {
+      "priority": 102,
+      "handover": 96,
+      "power": 2
+    },
+    "backhaul-B2M": {
+      "priority": 102,
+      "handover": 96,
+      "power": 2
+    },
+    "surge-P": {
+      "handover": 19
+    },
+    "surge-B2": {
+      "handover": 42,
+      "priority": 3,
+      "power": 1
+    },
+    "surge-B2M": {
+      "handover": 42,
+      "priority": 3,
+      "power": 1
+    },
+    "backup-B2": {
+      "priority": 182,
+      "power": 8,
+      "handover": 10
+    },
+    "backup-B2M": {
+      "priority": 182,
+      "power": 8,
+      "handover": 10
+    },
+    "backup-P": {
+      "priority": 2
+    },
+    "compound-P": {
+      "handover": 49,
+      "power": 8
+    },
+    "compound-B2": {
+      "priority": 114,
+      "handover": 74,
+      "power": 12
+    },
+    "compound-B2M": {
+      "priority": 96,
+      "handover": 74,
+      "power": 7
+    },
+    "clean-B2": {
+      "handover": 42,
+      "priority": 3
+    },
+    "clean-B2M": {
+      "handover": 42,
+      "priority": 3
+    },
+    "clean-P": {
+      "handover": 6
+    }
+  },
+  "actions_changed": {
+    "companion": 13,
+    "alternate": 3
+  },
+  "aggregate": {
+    "cell_outage": {
+      "P": {
+        "recovery": 6.12,
+        "unrecovered": 1,
+        "any_apply": 27,
+        "any_starvation": 27,
+        "rotations": 0
+      },
+      "B2": {
+        "recovery": 5.6,
+        "unrecovered": 0,
+        "any_apply": 50,
+        "any_starvation": 32,
+        "rotations": 0
+      },
+      "B2M": {
+        "recovery": 5.6,
+        "unrecovered": 0,
+        "any_apply": 50,
+        "any_starvation": 32,
+        "rotations": 0
+      }
+    },
+    "all": {
+      "P": {
+        "recovery": 7.68,
+        "unrecovered": 46,
+        "any_apply": 190,
+        "any_starvation": 214,
+        "rotations": 50
+      },
+      "B2": {
+        "recovery": 8.195,
+        "unrecovered": 61,
+        "any_apply": 274,
+        "any_starvation": 271,
+        "rotations": 0
+      },
+      "B2M": {
+        "recovery": 8.465,
+        "unrecovered": 56,
+        "any_apply": 274,
+        "any_starvation": 232,
+        "rotations": 50
+      }
+    },
+    "cascade": {
+      "P": {
+        "recovery": 8.64,
+        "unrecovered": 0,
+        "any_apply": 50,
+        "any_starvation": 10,
+        "rotations": 50
+      },
+      "B2": {
+        "recovery": 6.73,
+        "unrecovered": 3,
+        "any_apply": 50,
+        "any_starvation": 50,
+        "rotations": 0
+      },
+      "B2M": {
+        "recovery": 8.43,
+        "unrecovered": 0,
+        "any_apply": 50,
+        "any_starvation": 11,
+        "rotations": 50
+      }
+    },
+    "backhaul": {
+      "P": {
+        "recovery": 11.73,
+        "unrecovered": 17,
+        "any_apply": 50,
+        "any_starvation": 50,
+        "rotations": 0
+      },
+      "B2": {
+        "recovery": 21.54,
+        "unrecovered": 44,
+        "any_apply": 50,
+        "any_starvation": 50,
+        "rotations": 0
+      },
+      "B2M": {
+        "recovery": 21.54,
+        "unrecovered": 44,
+        "any_apply": 50,
+        "any_starvation": 50,
+        "rotations": 0
+      }
+    },
+    "surge": {
+      "P": {
+        "recovery": 0.01,
+        "unrecovered": 0,
+        "any_apply": 11,
+        "any_starvation": 50,
+        "rotations": 0
+      },
+      "B2": {
+        "recovery": 0.01,
+        "unrecovered": 0,
+        "any_apply": 24,
+        "any_starvation": 50,
+        "rotations": 0
+      },
+      "B2M": {
+        "recovery": 0.01,
+        "unrecovered": 0,
+        "any_apply": 24,
+        "any_starvation": 50,
+        "rotations": 0
+      }
+    },
+    "backup": {
+      "P": {
+        "recovery": 0.0,
+        "unrecovered": 0,
+        "any_apply": 2,
+        "any_starvation": 27,
+        "rotations": 0
+      },
+      "B2": {
+        "recovery": 0.0,
+        "unrecovered": 0,
+        "any_apply": 50,
+        "any_starvation": 39,
+        "rotations": 0
+      },
+      "B2M": {
+        "recovery": 0.0,
+        "unrecovered": 0,
+        "any_apply": 50,
+        "any_starvation": 39,
+        "rotations": 0
+      }
+    },
+    "compound": {
+      "P": {
+        "recovery": 19.58,
+        "unrecovered": 28,
+        "any_apply": 50,
+        "any_starvation": 50,
+        "rotations": 0
+      },
+      "B2": {
+        "recovery": 15.29,
+        "unrecovered": 14,
+        "any_apply": 50,
+        "any_starvation": 50,
+        "rotations": 0
+      },
+      "B2M": {
+        "recovery": 15.21,
+        "unrecovered": 12,
+        "any_apply": 50,
+        "any_starvation": 50,
+        "rotations": 0
+      }
+    },
+    "clean": {
+      "P": {
+        "recovery": null,
+        "unrecovered": 0,
+        "any_apply": 5,
+        "any_starvation": 7,
+        "rotations": 0
+      },
+      "B2": {
+        "recovery": null,
+        "unrecovered": 0,
+        "any_apply": 25,
+        "any_starvation": 4,
+        "rotations": 0
+      },
+      "B2M": {
+        "recovery": null,
+        "unrecovered": 0,
+        "any_apply": 25,
+        "any_starvation": 4,
+        "rotations": 0
+      }
+    }
+  }
+}

@@ -1,27 +1,16 @@
-# IEEE Transactions manuscript draft
+# Separating Action Selection from Traffic Admission in Digital-Twin Control for 5G Disaster Recovery
 
-The draft runs from the title and abstract through the introduction, related work, and methodology. It uses the IEEEtran journal class and an IEEEtran BibTeX bibliography. The evaluation protocol is part of the methodology.
+[Full IEEE Transactions PDF](manuscript.pdf) · [Source package](manuscript-source.zip) · [Evidence audit](research/final-review.md) · [Claim register](research/claim-evidence-register.csv)
 
-## Files
+The entry point is [manuscript.tex](manuscript.tex). Run these commands in this directory or in the extracted source package with IEEEtran, TikZ and standard LaTeX tools available.
 
-- [Manuscript PDF](manuscript.pdf)
-- [LaTeX entry point](manuscript.tex) and [bibliography](references.bib)
-- [Vector diagram sources](figures/) and [comparison table source](tables/comparison.tex)
-- [Reference and claim ledger](research/reference-ledger.csv)
-- [Literature review and drafting decisions](research/review-notes.md)
-- [Pending experiment evidence](research/claim-evidence-register.csv)
+```sh
+pdflatex -interaction=nonstopmode -halt-on-error manuscript.tex
+bibtex manuscript
+pdflatex -interaction=nonstopmode -halt-on-error manuscript.tex
+pdflatex -interaction=nonstopmode -halt-on-error manuscript.tex
+```
 
-## Build
+The three method diagrams are editable TikZ sources. The two results plots are vector PDFs. Recreate the plots with `python figures/plots.py` and matplotlib. The two source CSV files ship with the package. From the repository root, after restoring the evidence, `python results/additional.py` reconstructs those inputs.
 
-From this directory, run these commands with a LaTeX distribution containing IEEEtran, BibTeX, TikZ/PGF, booktabs, tabularx, AMS math, cite, hyperref, and T1 fonts.
-
-    pdflatex -interaction=nonstopmode -halt-on-error manuscript.tex
-    bibtex manuscript
-    pdflatex -interaction=nonstopmode -halt-on-error manuscript.tex
-    pdflatex -interaction=nonstopmode -halt-on-error manuscript.tex
-
-## Decisions to carry forward
-
-The manuscript uses 5G in the title because the network under test is a proposed 5G NR simulation. Future 6G use remains context in the introduction. The six primary study arms follow the latest IEEE proposal, including a separate no-rollback arm. Aerial assets mentioned as possibilities in the earlier plan are outside the fixed-infrastructure primary comparison.
-
-Milestone 0 and the one-action pilot are the implementation entry points. Use measured pilot behavior to freeze simulator and workload parameters, episode counts, action semantics, service thresholds, and the statistical decision margins. Update the methodology from the implementation before making empirical claims. Confirm author affiliations and the selected journal's requirements before submission.
+The [v4 design](research/final-protocol-v4.md) governs nominal and diagnostic data. The [scheduler amendment](../results/amendment.md) governs the five exploratory planner stages. The v3 and v4 source bundles are earlier through-methodology drafts. Use the unnumbered ZIP for the completed paper. [Literature comparison](research/llm-related-work.md) · [DOI ledger](research/reference-ledger.csv) · [Original development validation](research/independent-matched.md).

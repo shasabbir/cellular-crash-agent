@@ -1,0 +1,15 @@
+{
+  "stage": "nominal",
+  "seal": "933f7caaab0a6fd05189016c856831967e2793e1b885948240850675cc5da3f2",
+  "jobs": 350,
+  "records": 1050,
+  "shared": 110,
+  "trace_bytes": 771789624,
+  "start": "2026-12-28T06:25:25+00:00",
+  "end": "2026-12-28T10:03:07+00:00",
+  "elapsed_including_analysis_s": 13062.0,
+  "sampled_peak_tree_rss_kib": 2719524,
+  "simulator_peak_ram_kib": 99684,
+  "controller_process_peak_ram_kib": 39512,
+  "peak_total_gpu_vram_mib": 0
+}

@@ -1,0 +1,19 @@
+{
+  "parent": "933f7caaab0a6fd05189016c856831967e2793e1b885948240850675cc5da3f2",
+  "jobs": "91c02a5f166ee271f6e1012db90976bf9c2fe620175a4371722b58223660556d",
+  "files": {
+    "runs/final-protocol-v4/lock.json": "e345069a24bbd87ac110f4832259f961d0e12b577480c58b694d5e5e06ca9078",
+    "runs/final-protocol-v4/manifest.json": "e0a0c7787580c78b4efe9e64b9db2cfece9b2c6f09d41edcbf22e4543f0f50d8",
+    "runs/planner-v4r/amendment.md": "a4ddb505ab79ed20637fd97e44307d97aa3cac1f1bffda2e36ed06fa077d39c0",
+    "runs/planner-v4r/ops/schedule.py": "b9c9ee774b2b81a8101c5725442932a6609ebc422db6b10b3ff729952ecf1792"
+  },
+  "stages": {
+    "scale": 42,
+    "ablation": 42,
+    "robustness": 126,
+    "companion": 350,
+    "alternate": 42
+  },
+  "seal": "c884275b1a2ba29bdfb3650f4ced40b4cb9771645dc4d53033d106f3dbdb6abe",
+  "created": "2026-12-28T09:58:19.614585+00:00"
+}

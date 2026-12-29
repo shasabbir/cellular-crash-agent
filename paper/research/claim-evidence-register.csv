@@ -1,5 +1,10 @@
-claim_id,claim_text,state,evidence_origin,source_locator,code_version,config_id,data_version,split_id,run_id,metric_definition,value,uncertainty,checks_performed,checked_at,manuscript_locations,remaining_action
-P1,Forecasting reduces recovery time when telemetry contains usable precursors,proposed,planned simulator runs,PLAN.md claim-test map,,,,,,capped time to sustained critical service,,paired 95% interval,protocol drafted,,III-E and III-F,Compare full method with no-forecast arm on matched forecastable and abrupt disruptions
-P2,Twin screening reduces unsafe action outcomes,proposed,planned matched replay and controller runs,PLAN.md claim-test map,,,,,,applied actions followed by breaches and unaffected-user service loss,,paired episode resampling,protocol drafted,,III-C through III-F,Check replay equivalence and compare full method with no-screening arm
-P3,Rollback limits sustained post-action service losses,proposed,planned controller and stress runs,PLAN.md claim-test map,,,,,,post-reversion service and secondary service drops,,paired episode resampling,protocol drafted,,III-D through III-F,Validate reversible configuration and compare the no-rollback arm
-P4,The full controller meets both recovery and unaffected-service targets,proposed,planned held-out simulator runs,IEEE Proposal.tex analysis and interpretation,,,,,,mean capped recovery and unaffected service in percentage points,,one-sided 95% bounds,protocol drafted,,III-F,Freeze decision margins and run the paired comparison
+claim_id,claim,status,source_under_results,protocol,estimate,uncertainty_or_scope,location
+T1,Full policy versus strict priority,joint pass,nominal-analysis.json,v4,-0.3422 s and -6.3268 pp,upper bounds -0.0547 s and -5.8657 pp,abstract and Table II
+T2,Selection versus matched scheduler,joint failure,nominal-analysis.json,v4,-0.1419 s and -2.4660 pp,upper bounds +0.0247 s and -2.0143 pp,abstract and Table II
+T3,Omitting backhaul reverses both deficit estimates,descriptive,nominal-analysis.json,v4,+0.227 s and +0.467 s,equal remaining family weights,Table III and Fig. 4
+T4,Cascade ordinary service gaps,descriptive,nominal-report.md,v4,15 vs 896 vs 14,user-episode counts,IV-C and Fig. 5
+T5,Action and restoration burden,descriptive,nominal-report.md,v4,20 vs 85 vs 85 unresolved,all disruptions,Table IV
+T6,Base rule diagnostic,descriptive,verification.json,v4,12 false of 26 admitted,8 of 42 seeds,Table V
+T7,Delayed planner relative to R,exploratory,companion-analysis.json,v4r,-0.0133 s and +0.0397 pp,both intervals cross zero,Table VI and IV-F
+T8,Sensitivity and model comparisons,exploratory,disrupted.csv,v4r,36 disruptions per profile,descriptive,IV-F
+T9,Planner requests,technical audit,calls.csv,v4r,464 calls and four timeouts,queue excluded,III-I and IV-F

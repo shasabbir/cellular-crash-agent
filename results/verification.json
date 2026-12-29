@@ -1,0 +1,120 @@
+{
+  "nominal": {
+    "jobs": 350,
+    "records": 1050,
+    "trace_bytes": 771789624,
+    "shared": 110,
+    "sim_peak_kib": 99684
+  },
+  "companion": {
+    "jobs": 350,
+    "records": 2100,
+    "trace_bytes": 1609977191,
+    "shared": 0,
+    "sim_peak_kib": 99932
+  },
+  "diagnostics": {
+    "jobs": 42,
+    "records": 522,
+    "trace_bytes": 122333632,
+    "shared": 0,
+    "sim_peak_kib": 99820
+  },
+  "robustness": {
+    "jobs": 126,
+    "records": 504,
+    "trace_bytes": 395807224,
+    "shared": 0,
+    "sim_peak_kib": 99336
+  },
+  "ablation": {
+    "jobs": 42,
+    "records": 210,
+    "trace_bytes": 176057209,
+    "shared": 0,
+    "sim_peak_kib": 99552
+  },
+  "alternate": {
+    "jobs": 42,
+    "records": 84,
+    "trace_bytes": 67361836,
+    "shared": 0,
+    "sim_peak_kib": 99552
+  },
+  "scale": {
+    "jobs": 42,
+    "records": 126,
+    "trace_bytes": 247316299,
+    "shared": 0,
+    "sim_peak_kib": 261636
+  },
+  "diagnostic_scores": {
+    "menus": 126,
+    "candidates": 480,
+    "brier": 0.12698302686910803,
+    "prevalence": 0.6904761904761905,
+    "rank_regret": 0.00892857142857143,
+    "admitted": 26,
+    "qualifying": 27,
+    "false_pass": 12,
+    "episodes_false": 8
+  },
+  "calls": {
+    "all": {
+      "n": 464,
+      "status": {
+        "valid": 460,
+        "timeout": 4
+      },
+      "median_seconds": 4.826866881998285,
+      "queue_median": 0.0012236360016686376,
+      "queue_max": 33.2673639420027
+    },
+    "scale": {
+      "n": 70,
+      "status": {
+        "valid": 70
+      },
+      "median_seconds": 5.450995682000212,
+      "queue_median": 0.0012240409978403477,
+      "queue_max": 1.3505865719998837
+    },
+    "ablation": {
+      "n": 171,
+      "status": {
+        "valid": 171
+      },
+      "median_seconds": 4.491729626999586,
+      "queue_median": 0.0012009159981971607,
+      "queue_max": 3.370201753999936
+    },
+    "robustness": {
+      "n": 51,
+      "status": {
+        "valid": 51
+      },
+      "median_seconds": 4.6395990300006815,
+      "queue_median": 0.0012106000067433342,
+      "queue_max": 2.4008313289996295
+    },
+    "companion": {
+      "n": 129,
+      "status": {
+        "valid": 125,
+        "timeout": 4
+      },
+      "median_seconds": 5.110063024003466,
+      "queue_median": 0.0012230260035721585,
+      "queue_max": 5.137783140002284
+    },
+    "alternate": {
+      "n": 43,
+      "status": {
+        "valid": 43
+      },
+      "median_seconds": 2.681743689987343,
+      "queue_median": 1.282582095998805,
+      "queue_max": 33.2673639420027
+    }
+  }
+}

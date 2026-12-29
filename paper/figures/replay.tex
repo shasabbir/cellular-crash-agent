@@ -2,7 +2,7 @@
 \centering
 \begin{tikzpicture}[x=1cm,y=1cm]
   \node[process,text width=6.1cm] (group) at (3.95,0) {Assign the episode group to train, validation, or test};
-  \node[environment,text width=6.1cm] (prefix) at (3.95,-1.05) {Replay the same prefix through decision epoch $t$};
+  \node[environment,text width=6.1cm] (prefix) at (3.95,-1.05) {Fork the live simulator at decision epoch $t$};
   \node[process,minimum width=2.14cm] (a0) at (1.24,-2.42) {No action $\NoAct$};
   \node[process,minimum width=2.14cm] (a1) at (3.95,-2.42) {Candidate $a_1$};
   \node[process,minimum width=2.14cm] (a2) at (6.66,-2.42) {Candidate $a_2$};
@@ -17,6 +17,6 @@
   \draw[semithick] (a2.south) |- (3.95,-3.11);
   \draw[edge] (3.95,-3.11) -- (targets.north);
 \end{tikzpicture}
-\caption{Matched replay for twin training. Each branch starts from the verified common prefix. All branches remain in the parent episode's partition.}
+\caption{Matched action outcomes for twin training. Live branches inherit the same measured prefix and state. All branches remain in the parent episode's partition.}
 \label{fig:replay}
 \end{figure}

@@ -1,0 +1,162 @@
+\section{Results}
+\label{sec:results}
+\subsection{What the Two Baselines Establish}
+All 350 nominal seeds supplied complete triplets. We verified the file hashes and recomputed both primary endpoints from the 48 exposed telemetry intervals of each of the 1,050 policy records. In 110 comparator records the commands never diverged from P and the runner reused the physical trajectory. The unit of analysis remains the seed. No seed required replacement.
+
+\begin{table*}[!t]
+\caption{Ordered paired tests over 300 disrupted episodes. Negative differences favor P. The joint test requires both one-sided upper bounds to fall below their respective thresholds.}
+\label{tab:tests}
+\centering\small
+\begin{tabular}{llrrrrr}
+\toprule
+Control & Contrast & Estimate & Two-sided 95\% interval & Upper 95\% & Threshold & Joint test\\
+\midrule
+B2 & Critical deficit, P minus B2 (s) & $-0.3422$ & $[-0.6872,-0.0067]$ & $-0.0547$ & 0 & Pass\\
+ & Ordinary attainment, B2 minus P (pp) & $-6.3268$ & $[-6.9140,-5.7696]$ & $-5.8657$ & 5 & \\
+\addlinespace
+B2M & Critical deficit, P minus B2M (s) & $-0.1419$ & $[-0.3383,0.0556]$ & $0.0247$ & 0 & Fail\\
+ & Ordinary attainment, B2M minus P (pp) & $-2.4660$ & $[-3.0305,-1.9221]$ & $-2.0143$ & 5 & \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+P met both criteria against B2 (Table~\ref{tab:tests}). Mean critical deficit fell from 6.531 to 6.188 equivalent seconds. The difference corresponds to a 1.43 percentage point (pp) increase in the mean fraction of critical users attaining service over the 24-s evaluation window. Ordinary attainment rose from 55.43\% to 61.76\%. The upper confidence bound for ordinary loss was below zero as well as below the prespecified 5-pp margin.
+
+Passing the first test opened the comparison with B2M. Its mean deficit was 6.330~s and ordinary attainment was 59.30\%. P again met the protection criterion. The upper bound for critical deficit was $+0.0247$~s, above the zero threshold. Thus the study establishes an advantage over strict priority under the specified family weights. The data leave the incremental critical-service effect of twin-guided selection uncertain when the overload scheduler and radio correction are shared. Neither estimated deficit reduction reached the 0.5-s effect used in planning.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/effects.pdf}
+\caption{Paired family means over 50 seeds per family. Left of zero favors P on each axis. The left panel shows P minus comparator deficit. The right panel shows comparator minus P ordinary attainment. Backhaul accounts for the largest critical gain, while the cascade protection difference nearly vanishes when the scheduler is matched. Family contrasts are descriptive.}
+\label{fig:effects}
+\end{figure*}
+
+\subsection{Dependence on the Failure Mechanism}
+Fig.~\ref{fig:effects} shows why the choice of comparator matters. Against B2, deficit decreased in backhaul failures and cascades and increased in the other four families. Against B2M, the only family with a lower mean deficit under P was backhaul. In that family, the two heuristics each issued 96 handover, 102 priority and two power requests. All 167 requests by P were handovers. Changing the admission order at a site with a closed path cannot recover its lost transport capacity. Moving a user can expose a different path. These counts describe the policy response, although they do not identify the separate effect of a handover.
+
+\begin{table}[!t]
+\caption{Leaving out one disruption family. Entries are equally weighted means over the remaining five families.}
+\label{tab:omit}
+\centering\footnotesize
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{Deficit difference (s)} & \multicolumn{2}{c}{Ordinary loss (pp)}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Omitted & vs.\ B2 & vs.\ B2M & vs.\ B2 & vs.\ B2M\\
+\midrule
+Site outage & $-0.472$ & $-0.231$ & $-6.73$ & $-2.10$\\
+Cascade & $-0.203$ & $-0.189$ & $-3.02$ & $-2.99$\\
+Backhaul & $+0.227$ & $+0.467$ & $-7.65$ & $-3.02$\\
+Surge & $-0.449$ & $-0.208$ & $-7.50$ & $-2.87$\\
+Backup & $-0.568$ & $-0.328$ & $-5.79$ & $-1.16$\\
+Compound & $-0.588$ & $-0.362$ & $-7.26$ & $-2.67$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Only the omission of backhaul reversed the sign of the estimated critical advantage against either comparator (Table~\ref{tab:omit}). This reproduces the sensitivity observed in independent development validation. To express its practical importance, let $w$ be the fraction of disruption episodes assigned to backhaul and give the other five families equal shares of $1-w$. A descriptive reweighting gives
+\begin{equation}
+ \widehat{\Delta D}_j(w)=w\,d_{\mathrm{bh},j}+(1-w)d_{\mathrm{other},j},
+\end{equation}
+where the first term uses the backhaul contrast and the second uses the corresponding omission estimate. The point estimate crosses zero at about 6.6\% backhaul weight against B2 and 12.8\% against B2M. These values depend on the observed means and the assumed mix of other events. They illustrate the sensitivity of the ranking and provide no estimate of disaster incidence.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/trajectory.pdf}
+\caption{Mean service attainment at each half-second interval after the main event, averaged over 50 seeds per family. The columns illustrate the largest deficit improvement, the effect of matching the overload scheduler, and the unseen compound condition. Curves coincide when policies have the same mean. Each time point uses all seeds, including episodes that recovered earlier.}
+\label{fig:paths}
+\end{figure*}
+
+\subsection{Recovery, Relapse, and Individual Service Gaps}
+Fig.~\ref{fig:paths} separates initial recovery from subsequent delivery. In cascades B2 reached the critical confirmation criterion in 6.73~s on average, earlier than P at 8.64~s. Yet B2 accumulated 8.51~s of critical deficit compared with 7.48~s for P. The early peak under B2 was followed by lower sustained attainment. Measuring only the first confirmed recovery would favor the opposite policy in this family.
+
+The cascade result for ordinary users was particularly sensitive to scheduler choice. Over the full window, ordinary attainment averaged 13.06\% for B2, 35.90\% for P and 36.04\% for B2M. Both P and B2M activated rotation in all 50 cascades. Across the 1,200 late cascade intervals, no ordinary user attained service in 1,008 intervals under B2, one under P and zero under B2M. A connected ordinary user missed service for at least six consecutive intervals in 896 of 900 user-episode pairs under B2, 15 under P and 14 under B2M. The large protection gain over B2 therefore persisted with heuristic selection under the same overload controls.
+
+The compound family exposed a different limit. P failed to confirm recovery within the cap on 28 of 50 seeds, compared with 14 for B2 and 12 for B2M. None of the 50 compound runs of P activated rotation. Ordinary attainment under P fell to zero in 1,192 of the 1,200 late intervals. Its 1.64-pp advantage over B2 across the full window coexisted with prolonged individual losses. The protection margin constrains the mean incremental harm and cannot establish an absolute service floor.
+
+\begin{table}[!t]
+\caption{Operational outcomes on 300 disruptions. Counts are totals unless a mean or maximum is indicated.}
+\label{tab:operations}
+\centering\footnotesize
+\begin{tabular}{lrrr}
+\toprule
+Measure & P & B2 & B2M\\
+\midrule
+Mean capped recovery (s) & 7.68 & 8.20 & 8.47\\
+Unrecovered episodes & 46 & 61 & 56\\
+Mean modeled site energy (J) & 1225.86 & 1223.18 & 1225.21\\
+Episodes with an action request & 190 & 274 & 274\\
+Actions applied or scheduled & 430 & 1028 & 995\\
+Verification breaches & 86 & 580 & 501\\
+Restoration requests & 82 & 532 & 453\\
+Acknowledged and confirmed & 66 & 495 & 416\\
+Offline destinations & 4 & 48 & 48\\
+Rejected restorations & 16 & 37 & 37\\
+Unresolved restorations & 20 & 85 & 85\\
+\midrule
+Late zero-attainment intervals & 1193 & 2202 & 1194\\
+Late user-episode gaps of $\geq6$ epochs & 1498 & 2567 & 1685\\
+Episodes with at least one such gap & 214 & 271 & 232\\
+Longest late gap (epochs) & 24 & 24 & 24\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Intervention Burden and Reversibility}
+Across the disrupted episodes P issued 58.2\% fewer action requests than B2 and 56.8\% fewer than B2M (Table~\ref{tab:operations}). Breaches occurred after 20.0\%, 56.4\%, and 50.4\% of applied or scheduled actions for P, B2, and B2M, respectively. The policies chose different cases in which to act, so these conditional rates cannot be read as a causal effect of screening. The lower action count also did not translate into lower modeled site energy.
+
+All acknowledged restorations were confirmed. The remaining failures consisted of offline destinations and rejected requests. The counts for other infeasible, unconfirmed and pending restorations were zero for all three policies. P had fewer total failures but 16 of its 82 issued restoration requests were rejected. Logging requests separately from offline destinations makes this distinction visible.
+
+The 50 clean controls showed how often the controllers acted without a declared shock. P issued six requests on five seeds. Each heuristic issued 45 on 25 seeds. Mean critical deficits were 0.327~s for P and 0.237~s for each heuristic. Ordinary attainment was 98.70\% and 98.89\%, respectively. Abstaining more often reduced intervention burden while leaving some naturally occurring service variation uncorrected.
+
+\subsection{Diagnostic Replay Evidence}
+The 42 disjoint diagnostic seeds yielded 126 no-action reference windows and 480 candidate continuations. The forecast Brier score was 0.127 with an observed event fraction of 0.690. The empirical constant forecast equal to that event fraction would score 0.214 on the same sample. This is a retrospective reference for the event mix. The average gap between the best measured critical gain and that of the highest predicted gain, including no action, was 0.00893 in attainment units. A small ranking gap can occur when many actions have similar observed gains. It is compatible with substantial decision error at a fixed threshold.
+
+\begin{table}[!t]
+\caption{Base screening rule on sampled diagnostic candidates. A qualifying candidate meets both observed effect thresholds. A false pass violates at least one.}
+\label{tab:diagnostic}
+\centering\footnotesize
+\begin{tabular}{lrrrr}
+\toprule
+Action & Tested & Qualifying & Passed & False passes\\
+\midrule
+Handover & 25 & 15 & 22 & 8\\
+Power & 234 & 9 & 0 & 0\\
+Priority & 221 & 3 & 4 & 4\\
+\midrule
+Total & 480 & 27 & 26 & 12\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:diagnostic} applies the feature-support and margin checks before any late-state override. Of the 26 passes, 14 met both requirements, all of them handovers. The rule missed 13 of 27 qualifying candidates. Eight of 42 seeds had at least one false pass. Thus 81.0\% of sampled seed groups were free of a false pass, below the 90\% development target. The seed-level target differs from the conditional fraction of correct admissions. These diagnostic menus contain at most four sampled actions per checkpoint and exclude the dedicated late rotation and radio correction. They cannot certify the full policy. In particular, the absence of a power pass here is compatible with later heuristic power interventions.
+
+\subsection{Exploratory Planner and Sensitivity Experiments}
+\begin{table*}[!t]
+\caption{Exploratory comparisons within each separately executed block. Each entry gives mean critical deficit in seconds and mean ordinary attainment in percent. All columns within a row use the same disrupted seeds. $P_0$ denotes the earlier controller without the overload extension.}
+\label{tab:explore}
+\centering\footnotesize
+\begin{tabular}{lrlrrrr}
+\toprule
+Block & Seeds & Policy & Deficit / attainment & Other comparator & R & A\\
+\midrule
+Companion & 300 & B0 & 10.138 / 59.76 & B1: 6.084 / 56.89 & 8.362 / 58.90 & 8.348 / 58.86\\
+Companion, other arms & 300 & B3 & 8.329 / 58.73 & B4: 7.824 / 57.57 & --- & ---\\
+Delayed and lost telemetry & 36 & B1 & 6.470 / 58.18 & $P_0$: 9.794 / 58.41 & 9.831 / 58.38 & 9.838 / 58.38\\
+Workload and forecast shift & 36 & B1 & 6.516 / 56.32 & $P_0$: 8.574 / 56.78 & 8.398 / 57.16 & 8.333 / 57.13\\
+Delayed execution and advice & 36 & B1 & 5.384 / 56.35 & $P_0$: 8.750 / 59.14 & 8.694 / 59.34 & 8.778 / 59.32\\
+Seven sites & 36 & $P_0$ & 10.197 / 58.75 & --- & 10.119 / 58.51 & 10.265 / 58.41\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:explore} reports the separately executed companion and stress comparisons. The reactive policy B1 had a lower mean deficit than the forecast-guided alternatives in its block. It also achieved lower ordinary attainment. B1's mean deficit was slightly below that of nominal P, which cautions against a general claim that P minimizes deficit. The comparison across blocks lacks the nominal shared decision checkpoint.
+
+The paired A minus R deficit difference was $-0.013$~s (95\% interval $[-0.051,0.023]$). Ordinary loss was $+0.040$~pp ($[-0.007,0.097]$). Only 13 of 300 disrupted seeds had a different sequence of action or restoration requests, including their timing. Of 127 planning calls during disruptions, four timed out. The logs recorded 43 choices from returned plans and 80 stale plans. The median measured call across all 350 companion seeds took 5.11~s. This corresponds to 11 observation intervals after rounding. By the time advice became eligible, the four-epoch twin prediction window at the original observation had expired.
+
+The ablation block used 36 disrupted seeds and its own reference A, with 8.079~s deficit and 58.95\% ordinary attainment. Removing the twin screen yielded 6.438~s and 56.54\%, while requests rose from 36 to 128. This change also altered the evidence shown to the planner. Using point estimates without margins yielded 8.132~s and 59.01\%. Suppressing rollback yielded 8.056~s and 58.66\%. Zero simulated planning delay yielded 8.252~s and 58.83\%. In this block the instantaneous planner performed slightly worse on both endpoints. In the separate model comparison, Qwen and Gemma changed the command sequence relative to one another on three of 36 disruptions. Their mean deficits were 8.162 and 8.215~s, respectively, and ordinary attainment was 59.10\% and 58.98\%.
+
+All five exploratory stages together logged 464 measured calls, including clean controls. Of these, 460 returned valid plans and four timed out. The median exclusive call took 4.83~s. Scheduling wait had a median of 1.2~ms and a maximum of 33.27~s. The maximum illustrates why excluding experimental queueing is a substantive assumption. The paired language-model findings concern access to a dedicated inference service.
+
+\subsection{Execution Cost}
+The nominal stage used 12 workers for 3~h 37~min on a Core i9-14900KF host with 64~GB RAM. The Linux environment had 24 logical processors and 32~GB RAM. The largest reported single nominal simulator peak was 99,684~KiB. Nominal traces occupied 772~MB using decimal units. The amended exploratory schedule took 14~h 49~min with an RTX~4090. Across the 994 included jobs, recorded traces occupied 3.39~GB. These figures describe experimental throughput on one host. Simulated time and per-request service time have distinct roles in the protocol.

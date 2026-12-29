@@ -1,36 +1,51 @@
 # Project Continuation Plan
 
+**Persistent checkpoint rule (user instruction, 2026-12-23).** Every simulation or analysis stage must preserve completed job identities, raw artifacts, failure attempts, and the next unfinished phase. Resume from a verified checkpoint after interruption. For v4, repeat the authorized stage command without a resume flag. Historical campaigns use `--resume` with their original manifest, output root, and protocol. Preserve incomplete attempts and rerun the entire affected matched episode when needed. All authorized stages have completed. Preserve the sealed records separately from future work. The current checkpoint is [runs/pre-main-readiness/study-checkpoint.json](runs/pre-main-readiness/study-checkpoint.json).
+
 **Project:** Agentic Digital Twin for Forecast-Guided and Verified Disaster Recovery in 5G/6G Cellular Networks  
 **Team:** Sabbir Hossain (26-94030-1), Pritam Banik (25-93822-2)  
 **Handoff date:** 2026-11-05  
-**Current stage:** Proposal prepared. Simulator setup, implementation, dataset generation, and experiments are pending.
+**Last updated:** 2026-12-29
 
-## 1. How to resume this project on another PC
+**Current stage** All 994 included jobs finished. The primary and diagnostic stages retain v4. The 602 exploratory jobs follow the prospective [v4r timing amendment](results/amendment.md) made during the campaign. Earlier planner outputs are archived separately and excluded. See the [verified stage counts](results/verification.json), [final checkpoint](results/combined.json), [resource ledger](results/records.csv) and [recovery guide](README.md). No further simulations are needed.
 
-1. Copy the entire `Disaster` folder to the new PC.
-2. Open this folder as the project/workspace.
-3. Read this plan and the [proposed methodology](paper/sections/methodology.tex). Use the methodology for the detailed experiment protocol and [the short proposal](Paper%20Topic.md) for the project overview.
-4. The architecture, data pipeline, and experiment protocol describe planned work. Record what runs and what the measurements show as implementation proceeds.
-5. Begin with **Milestone 0**. Build and run the simulator example, then test one reversible recovery action in a small outage scenario.
-6. Update the status table and decision log after each milestone so a later session can resume without relying on chat history.
+The [lock](runs/final-protocol-v4/lock.json) binds the corrected P, original B2, scheduler-matched B2M, simulator, libraries, models, stage matrix and analysis. [Read the offline checks](runs/final-protocol-v4/offline.json) and [independent development findings](paper/research/independent-matched.md). The scheduler-matched advantage depended on backhaul, and the cascade protection was shared by both policies.
 
-The proposal materials include `Paper Topic.md`, the IEEE proposal, and the extended IEEE-format proposal under `paper/`. Build notes and supporting files are listed in [paper/README.md](paper/README.md). Local build artifacts in `tmp/` can be skipped during transfer.
+**Completed development:** The 300 base episodes and 60 prior-action replays yielded 4,956 labels and 3,945 exact replay-prefix matches. The earlier 24-episode A/R evaluation found no LLM-induced action changes in the 20 disruption episodes. The offline audit found differences in 36 of 232 arm pairs before their commands differed. These findings motivated the revised P/B2 comparison and repeatability check.
+
+## Current research direction — calibrated twin-guided recovery
+
+The [frozen protocol](paper/research/final-protocol-v4.md) governs execution. The [earlier research plan](paper/research/llm-study-plan.md) documents design history. The [closest-competitor review and journal assessment](paper/research/llm-related-work.md) covers 12 closely related published papers and additional recent overlap. The 2026 literature includes post-disaster twin synchronization/resource allocation, digital-twin handover validation, LLM-assisted recovery and safe agentic RAN optimization. The primary question is whether calibrated twin-guided action selection reduces critical-service deficit within a five-point ordinary-service protection margin. The first target is **IEEE Transactions on Network and Service Management**, Q1 in SCImago 2025 Computer Networks and Communications; TCCN is the alternative.
+
+- **Secondary planner:** Qwen3.8-27B Q4_K_M had lower measured regret than Gemma 4 26B-A4B Q4_0 on seven labeled development menus. Gemma is the alternate. The LangGraph planner permits four requests per episode with an 8-second timeout, simulated inference delay, revalidation and deterministic fallback.
+- **Method** — Use the corrected twin and two forecast heuristics. B2 retains strict priority. B2M shares rotating priority and bounded radio recovery with P. Record infeasible offline restorations separately and retain them in the unresolved count. Preserve the original development evidence.
+- **Outcome** — Test P versus B2 first, then P versus B2M in a fixed sequence. Require lower critical deficit and less than five percentage points of protected harm using the one-sided bounds. Report both contrasts, family effects and leave-one-family-out sensitivity.
+- **Allocation** — The [updated sizing](runs/final-protocol-v4/sizing.json) uses 50 seeds per family for a 0.5 s planning effect. The pre-outcome amendment retains the 210 original nominal seeds and adds 140. The [matrix](runs/final-protocol-v4/manifest.json) covers 300 disruptions and 50 clean controls. The 1,050 nominal policy records and six companion arms on the same seeds have separate execution stages. Preserve the 42 diagnostic, 126 robustness, 42 ablation, 42 alternate and 42 scale cases as exploratory work.
+- **Primary result** P met both criteria against B2. The critical deficit bound failed against B2M. Removing backhaul reversed the mean critical advantage against each comparator. See the [analysis](results/nominal-report.md).
+- **Next milestone** Complete the author and journal checks in the [final review](paper/research/final-review.md). Preserve the failure cases and null findings in any revision.
+
+The [completed manuscript](paper/manuscript.pdf) includes the ordered tests, diagnostic failures, planner comparisons and limitations. Use [paper/manuscript.tex](paper/manuscript.tex) as the only entry point.
+
+## Historical planning notes
+
+The [compiled manuscript](paper/manuscript.pdf) now follows v4 through Methodology. The [study review](paper/research/v4-review.md) documents the matched sensitivity and calibration limitations. Historical sections describe earlier designs. Keep Results and Discussion pending measured evidence.
+
+## 1. Resume this workspace
+
+Use [paper/manuscript.tex](paper/manuscript.tex) as the manuscript entry point. [Paper Topic.md](Paper%20Topic.md), [IEEE Proposal.tex](IEEE%20Proposal.tex), and their PDFs are the original proposals. The current manuscript and research records are in [paper/](paper/README.md). Build and run instructions are in [study/README.md](study/README.md).
+
+The user must explicitly authorize any simulation, including an official NR example, smoke run, one-action pilot, or replay that generates a dataset.
 
 ## 2. Current project snapshot
 
-| Item | State | Evidence | Next action |
-|---|---|---|---|
-| Proposal | Prepared | `Paper Topic.md`, `Paper Topic.pdf`, `IEEE Proposal.tex`, and `paper/` | Carry the proposal and planned methodology to the new PC |
-| Three seed-paper identities and DOIs | Metadata checked | References in Section 12 | Perform full-text competitor and novelty audit |
-| Q1 statement | Checked for 2025 SCImago/SJR scheme | Journal-level classification, *Computer Networks and Communications* | Recheck if a different ranking database/year is required |
-| System architecture | Proposed | Sections 4-5 of this plan | Validate through a small simulator feasibility spike |
-| Simulator | Compatibility and runtime untested | ns-3 + 5G-LENA is the preferred platform | Run the NR example and one-action feasibility test |
-| Dataset | Not created | Simulator-generated data is planned | Define schema, then generate pilot runs |
-| Forecasting model | Not implemented | Candidate models listed below | Build only after dataset sanity checks |
-| Digital twin | Not implemented | Predictive surrogate design below | Compare against non-twin baselines |
-| Recovery agent | Not implemented | Bounded action design below | Implement deterministic agent first |
-| Experiments/results | Not started | No raw runs or measured findings exist | Pilot, freeze protocol, then execute main study |
-| Empirical manuscript | Pending | `paper/` contains proposal-stage text, methodology, and research records | Add evidence after the experiments |
+| Item | State | Evidence and unresolved verification |
+|---|---|---|
+| IEEE Transactions draft | Compiled through Methodology | [Editable source](paper/manuscript.tex), [PDF](paper/manuscript.pdf), [bibliography](paper/references.bib), and [audit notes](paper/research/review-notes.md). Results and Discussion need measurements. |
+| Simulator environment | Pinned, patched and built | [Build](study/build.sh) pins ns-3.49, 5G-LENA v5.3 and the SGW/X2/P2P patches. Ubuntu 24.04 WSL2, GCC 14, Python, CUDA llama.cpp and model artifacts are documented in the [runbook](study/README.md). |
+| Scenario and measurement | Expanded implementation exercised | Seven families completed nominal three-cell engineering pairs with shared prefixes. The repaired seven-cell, 56-user recorded-action run completed all 80 epochs. Logs preserve seeded faults, raw telemetry, action/verification, runtime, peak RSS and trace size. |
+| Forecast and twin | Implemented and checked with synthetic records | Out-of-fold forecasts, ridge and tree options, independent calibration buffers, loss and gain diagnostics, and robust baseline selection. Actual fitting and efficacy await development authorization. |
+| Recovery and comparators | Three actions, reversal and reassociation verified | [Actuator checks](runs/feasibility-final-actuators/feasibility-summary.json) verify power 24→27→24 dBm, handover 0→1→0, transport priority 0→1→0 and native reassociation for four disconnected users. |
+| Replay and controller | Decision barrier fixed and verified | The [original pilot rerun](runs/feasibility-live-checkpoint-pilot/pilot-checks.json) passes exact pre-action matching. Three v2 duplicate tests and a horizon-limited action branch passed. The live LLM path ran with a synthetic numerical twin. See [feasibility evidence](paper/research/feasibility-evidence.md). |
 
 ## 3. Research objective
 
@@ -46,18 +61,18 @@ The target setting is a simulated 5G New Radio (NR) radio access network experie
 
 ### Primary research question
 
-Can forecast-guided, digital-twin-verified agentic control restore critical cellular service faster and with fewer harmful actions than reactive or unverified recovery methods under compound disaster conditions?
+Does calibrated twin-guided recovery reduce critical unmet-service time compared with a forecast-triggered heuristic while protecting ordinary users under the same physical and rollback constraints?
 
 ### Working hypotheses
 
 - **H1:** Forecast guidance reduces time to recovery relative to an otherwise matched reactive controller when failures or demand surges have usable precursors.
 - **H2:** Digital-twin action screening reduces invalid or harmful actions relative to the same controller without screening.
 - **H3:** Post-action verification and rollback reduce sustained service degradation when forecasts or twin predictions are wrong.
-- **H4:** The complete framework reduces capped critical-service recovery time while keeping service loss for unaffected users within the preset margin.
+- **H4:** P reduces critical unmet-service time relative to B2 while keeping ordinary-service loss below five percentage points.
 
 ### Falsifiers
 
-The central idea is weakened if the complete framework does not improve the primary recovery metric over strong reactive baselines, if the twin frequently ranks actions incorrectly, if rollback adds more disruption than it prevents, or if gains disappear under unseen failure patterns, mobility, or forecast error. Negative or inconclusive findings must remain in the record.
+The central idea is weakened if the complete framework does not improve the primary recovery metric over the forecast-triggered B2 baseline, if the twin frequently ranks actions incorrectly, if rollback adds more disruption than it prevents, or if gains disappear under unseen failure patterns, mobility, or forecast error. Negative or inconclusive findings must remain in the record.
 
 ## 4. Proposed system architecture
 
@@ -86,7 +101,7 @@ The network under test and the digital twin must be distinct. For the minimum vi
 
 ### Planned telemetry
 
-- Per-cell: active/failure state, transmit power, physical resource-block utilization, throughput, connected users, handover failures, backhaul state, and backup-energy state.
+- Per-cell: active/failure state, transmit power, offered and admitted packet load, connected users, backhaul state, and backup-energy state. Transport load is the measured load indicator. Physical resource-block utilization is outside the current measurement plan.
 - Per-user or aggregated user groups: serving cell, location or mobility state, RSRP, SINR, throughput, latency, packet loss, and critical/non-critical service class.
 - Context: simulated time, disaster event, traffic demand, weather or hazard severity if modeled, recovery actions, and action outcomes.
 
@@ -95,7 +110,7 @@ The network under test and the digital twin must be distinct. For the minimum vi
 1. No action.
 2. Reassociate eligible users with a neighboring cell.
 3. Adjust a neighboring cell's transmit power within a predefined safe range.
-4. Adjust scheduling priority for critical traffic flows.
+4. Adjust transport-admission priority for critical traffic flows.
 
 The verification step can restore the saved configuration for an applied action when reversal is feasible. The first run uses only no-op and one bounded transmit-power adjustment. The primary comparison uses fixed terrestrial infrastructure. UAVs, cells on wheels, antenna tilt, and backhaul rerouting are possible extensions.
 
@@ -107,23 +122,16 @@ Reject a candidate action if the twin predicts any hard constraint violation, in
 
 ### Default platform
 
-- **Operating environment:** WSL2 Ubuntu or native Linux.
-- **Network simulator:** ns-3 with a compatible 5G-LENA NR release.
-- **Control and analysis:** Python 3.11 or a version confirmed compatible during setup.
-- **Simulator/controller bridge:** select after a compatibility spike among a supported shared-memory, socket, or file-based interface. Do not assume an ns-3 bridge works with the chosen 5G-LENA version without testing it.
-- **Configuration:** YAML or JSON files committed with every run.
-- **Data:** Parquet for telemetry and CSV/JSON for compact run summaries and manifests.
-
-Do not pin ns-3, 5G-LENA, compiler, CUDA, or bridge versions until Milestone 0 successfully builds and runs a small example. After that test, record exact versions in an environment manifest and do not silently upgrade during the main study.
+Ubuntu 24.04 under WSL2 or native Linux. The local distribution is `EcoStreamUbuntu`. [build.sh](study/build.sh) pins ns-3.49 and 5G-LENA v5.3 at their inspected release commits. The adapter and Python controller exchange synchronous typed messages per observation epoch. JSON records the inputs, decisions, outcomes, and manifests without a separate data service. The successful compile and link qualify the version pair for the pilot. Freeze the campaign environment after checking its runtime behavior.
 
 ### Hardware and run budget
 
 | Machine | Planned use |
 |---|---|
 | Ryzen 7 7700, 8 cores / 16 threads, about 16 GB RAM, integrated Radeon graphics | Development, simulator setup, small runs, and lightweight CPU models |
-| Core i9, RTX 4090, 64 GB RAM (team-reported) | Preferred for the full campaign and parallel simulator episodes. The GPU is optional for the initial CPU models. |
+| Core i9-14900KF, RTX 4090, about 64 GiB physical RAM | Measured feasibility and inference host. The GPU is optional for the initial CPU models. |
 
-Start with one simulation job and measure wall-clock time, peak RAM, and trace size on the target machine. Use those measurements to choose the worker count, estimate storage for training replays and held-out runs, and size the campaign. Record the receiving PC's OS, exact CPU model, available RAM and disk space, and simulator build versions. Throughput and storage estimates are pending the pilot.
+The [feasibility record](paper/research/feasibility-evidence.md) documents the observed host, toolchain, wall time, RAM and trace sizes. The first authorized development batch will establish longer-run throughput and storage before expanding the campaign.
 
 ### Agent design
 
@@ -138,7 +146,7 @@ The minimum viable agent should be deterministic and auditable:
 7. Verify observed outcomes over a fixed window.
 8. Accept or roll back and log the complete decision trace.
 
-This perceive-plan-act-verify loop is the agentic contribution. An LLM is **not required** for the control loop and should not be added unless it provides a testable benefit. If later used, restrict it to structured candidate generation or explanation; schema validation, safety constraints, execution, and rollback must remain deterministic.
+This is the existing perceive-plan-act-verify controller and will remain an essential comparator. The [LLM-enhanced protocol](paper/research/llm-study-plan.md) adds a testable structured action-ranking and replanning policy with bounded calls and simulated inference delay. Schema validation, safety constraints, execution and rollback remain deterministic.
 
 ## 6. Data plan
 
@@ -213,7 +221,7 @@ All methods must receive the same allowed telemetry, scenario seeds, resource li
 
 ### Metrics
 
-**Primary metric.** Capped time to sustained critical-service recovery, measured from disruption to the start of the first full window that meets the service target throughout. Runs without recovery within the horizon contribute the cap and are flagged separately. The primary comparison is the full controller versus the reactive heuristic on held-out episodes. Success also requires staying within the preset service-loss margin for unaffected users over the same horizon. Use the [proposed methodology](paper/sections/methodology.tex) for the confirmation window and interval rules.
+**Original six-arm primary metric.** Capped time to sustained critical-service recovery, measured from disruption to the start of the first full window that meets the service target throughout. Runs without recovery within the horizon contribute the cap and are flagged separately. The current P versus B2 protocol uses critical unmet-service time and ordinary-service noninferiority as the joint main criterion, retaining capped recovery time as a secondary measure.
 
 **Secondary metrics:**
 
@@ -253,15 +261,15 @@ Do not claim physical energy savings unless the measurement boundary and energy 
 
 ### Milestone 0 - Transfer and simulator feasibility
 
-- [ ] Copy the full project folder and verify the source hashes in Section 13.
-- [ ] Initialize Git if no repository exists; commit the proposal and this plan.
-- [ ] Record OS, CPU, GPU if any, RAM, storage, Python, compiler, and simulator versions.
-- [ ] Install a compatible ns-3 + 5G-LENA environment.
-- [ ] Build and run one official NR example. Save the exact build and run commands.
-- [ ] Export a small telemetry sample with timestamps, cell or user IDs, and measured service. Check which signal-quality, cell-load, and association traces are available in the chosen version.
-- [ ] Start the one-action feasibility test below and record wall-clock time, peak RAM, and trace size.
+- [ ] Copy the project to a receiving machine when a destination is specified. The proposal source hashes were verified in this workspace.
+- [x] Confirm the current workspace is under Git and the original proposal has a committed revision.
+- [x] Record the current host and toolchain in the [feasibility evidence](paper/research/feasibility-evidence.md).
+- [x] Install and build the pinned ns-3.49 + 5G-LENA v5.3 environment.
+- [ ] Validate the official NR example if that scope is authorized and record its output. The current build compiles the study executable.
+- [x] Export a [telemetry sample](runs/implementation-audit/telemetry-sanity.csv) with timestamps, user ID, signal quality, packet load, association and measured service.
+- [x] Run the authorized one-action pilot and record wall time, peak RAM, trace size, applied power and rollback (Section 15).
 
-**Exit criterion.** A documented command runs the NR example and exports readable telemetry. The one-action test checks whether the same simulator supports the required runtime controls. If an essential control remains unsupported, document which operation failed and evaluate Simu5G as the fallback.
+**Exit criterion.** The documented study executable runs the matched pilot, exports readable telemetry and exercises the required runtime controls. The standalone NR example is a separate optional compatibility check if authorized.
 
 #### First implementation run
 
@@ -272,37 +280,43 @@ Do not claim physical energy savings unless the measurement boundary and energy 
 
 ### Milestone 1 - Scenario engine and baseline network
 
-- [ ] Create configuration-driven topology, traffic, mobility, and seed handling.
-- [ ] Add warm-up, measurement, failure, and recovery windows.
-- [ ] Implement single base-station failure and no-recovery baseline.
-- [ ] Add manifest, logs, configuration snapshot, and completion status for every run.
-- [ ] Add sanity plots for signal quality, throughput, cell load, and user association.
+- [x] Create configuration-driven topology, traffic, mobility, and seed handling.
+- [x] Add warm-up, measurement, failure, and recovery windows.
+- [x] Implement the single base-station outage model and no-recovery baseline. Verify the runtime effects separately.
+- [x] Implement manifests, logs, configuration snapshots, and per-run completion status.
+- [x] Plot signal quality, throughput, cell load and user association from [saved handover feasibility telemetry](paper/research/telemetry-sanity.png).
 
 **Exit criterion:** repeated seeds produce plausible variation, failure causes measurable degradation, and the raw output can be traced to its configuration.
 
 ### Milestone 2 - Recovery actions and reactive baseline
 
-- [ ] Implement the bounded action schema and validation.
-- [ ] Validate the power adjustment from the first run, then add user reassociation and critical-flow prioritization as supported by the simulator.
-- [ ] Add no-op and rollback primitives.
-- [ ] Implement B1 reactive heuristic.
+- [x] Implement the bounded action schema and validation.
+- [x] Wire the power, native handover, and transport-priority actions.
+- [x] Add no-op and rollback primitives and the B1 reactive heuristic.
+- [x] Verify actual power application and restoration in the one-action pilot.
+- [x] Verify [native reassociation, commanded X2 handover and reversal, and transport prioritization and reversal](runs/feasibility-final-actuators/feasibility-summary.json).
 
 **Exit criterion:** each action has an isolated test showing when it is allowed, rejected, applied, and reversed.
 
 ### Milestone 3 - Dataset v0 and forecasting
 
-- [ ] Generate training/validation scenario runs without using final test configurations.
-- [ ] Create split manifests by matched episode, with all replay branches grouped together.
-- [ ] Establish persistence and simple statistical forecasting baselines.
-- [ ] Train a lightweight outage-risk and/or traffic-demand model.
+- [x] Generate and audit the initial 60 training and validation episodes without using final test configurations.
+- [x] Generate and audit the remaining 240 development and 60 prior-action replays.
+- [x] Implement seed-group partitions and matched episode identifiers.
+- [x] Implement the [offline label audit](study/audit_labels.py) for prefix provenance, no-op coverage, action types, branch completion and balance by development split.
+- [x] Implement the logistic risk and ridge demand models with persistence and training-frequency references.
+- [x] Fit and select the paired-effect models and decision-calibration margins using all authorized development labels.
 - [ ] Evaluate discrimination, calibration, horizon sensitivity, and false alarms.
 
 **Exit criterion:** the forecast has a documented input window, horizon, label, split, and baseline comparison. If no useful precursor exists, retain a reactive framework and narrow H1.
 
 ### Milestone 4 - Digital twin surrogate
 
-- [ ] Generate matched action replays and verify that the branches agree before action. Define the twin input as current state + candidate action + forecast context.
-- [ ] Predict short-horizon recovery outcomes and uncertainty or error bounds.
+- [x] Implement the replay prefix-equality check and both action-conditioned twin models.
+- [x] Add direct paired-effect fitting and compare candidates on group-weighted validation effect errors. Report absolute service error and keep calibration independent by family.
+- [x] Verify matched pre-action agreement on [duplicate engineering continuations](runs/feasibility-v2-duplicate-continuations/feasibility-summary.json) and a [complete short outcome window](runs/feasibility-short-counterfactual/feasibility-summary.json).
+- [x] Generate and audit the initial scientific development replay labels.
+- [ ] Measure short-horizon prediction errors and validate any selected screening buffers.
 - [ ] Test ranking accuracy: whether the twin selects the better of two candidate actions.
 - [ ] Test prediction drift under unseen loads/failures.
 
@@ -310,25 +324,29 @@ Do not claim physical energy savings unless the measurement boundary and energy 
 
 ### Milestone 5 - Agentic closed loop
 
-- [ ] Integrate observe, forecast, plan, screen, act, verify, and rollback.
-- [ ] Log state, candidates, predicted outcomes, rejected actions, selected action, observed outcome, and rollback reason.
-- [ ] Implement the no-screening, no-forecast, and no-rollback ablations using the same code path where possible.
-- [ ] Add tests for missing telemetry, delayed data, infeasible actions, and oscillation.
+- [x] Integrate observation, forecast, selection, screening, actuation, verification, and rollback.
+- [x] Record telemetry, predicted outcomes, screening decisions, execution acknowledgements, and verification outcomes.
+- [x] Implement the no-screening, no-forecast, and no-rollback ablations in the shared controller.
+- [x] Check policy branches, delayed observations, and verification and rollback decisions with synthetic inputs.
+- [x] Validate [stale-telemetry abstention and the forward-action budget](runs/feasibility-observation-guard/summary.json) in a paired engineering run.
 
 **Exit criterion:** one controlled scenario completes the full loop with an auditable decision trace.
 
 ### Milestone 6 - Pilot and protocol freeze
 
-- [ ] Run all methods on a small set of scenarios and paired seeds.
-- [ ] Measure wall time, memory, failure rate, and metric variance.
+- [x] Exercise eight methods with a synthetic forecast/twin and live A inference in the [engineering replay](runs/feasibility-verified-eight-policies/summary.json). Record wall time, peak RAM, trace size and failures.
+- [x] Stage 24 independent policy-validation episodes, including four complete eight-arm comparisons, without launching them.
+- [x] Run and audit the 24 independent validation episodes. The A-versus-R exposure gate failed and the observed variance is unsuitable as evidence of readiness.
+- [x] Implement the [protocol freeze and identity check](study/freeze_protocol.py) required by the held-out campaign launcher.
+- [x] Implement the [independent policy audit](study/audit_validation.py) and require a passing readiness report in the held-out lock.
 - [ ] Finalize thresholds, primary metric, tuning budget, seeds, and test scenarios.
 - [ ] Save the frozen protocol and identify any deviations after this point.
 
 ### Milestone 7 - Main experiments and analysis
 
 - [ ] Run the frozen comparison matrix.
-- [ ] Preserve every run manifest and failure log.
-- [ ] Aggregate only through versioned scripts.
+- [x] Implement per-arm manifests, per-job logs, and stage execution records, including failure status.
+- [x] Implement versioned analysis with matched provenance checks and an analysis path that consumes the frozen settings.
 - [ ] Produce confidence intervals, ablations, robustness tests, and efficiency results.
 - [ ] Check tables and plots against raw runs.
 
@@ -336,54 +354,28 @@ Do not claim physical energy savings unless the measurement boundary and energy 
 
 - [ ] Complete the full-text literature and closest-competitor audit.
 - [ ] Update the existing claim-evidence register with links from the main claims to runs and analysis.
-- [ ] Update the proposed methodology to describe the implementation and experiment protocol used.
+- [x] Align the draft methodology with the current adapter, controller, and prospective protocol.
+- [ ] Reconcile the methodology with the frozen protocol and campaign runs.
 - [ ] Report simulation boundaries, negative findings, limitations, and reproducibility details.
 - [ ] Select a target journal only after scope, evidence, fees, and current requirements are checked.
 
-## 10. Planned project structure
+## 10. Project layout
 
-Create directories only as implementation begins; do not add empty structure merely for appearance.
-
-```text
-Disaster/
-├── PLAN.md
-├── Paper Topic.md
-├── Paper Topic.pdf
-├── IEEE Proposal.tex
-├── IEEE Proposal.pdf
-├── architecture.svg              # editable proposal architecture diagram
-├── paper/                        # IEEE-format proposal, source files and research records
-├── README.md                     # setup and reproduction entry point
-├── environment/                  # pinned versions and installation notes
-├── configs/                      # topology, scenarios, methods, protocol
-├── simulator/                    # ns-3/5G-LENA integration and failure injection
-├── src/
-│   ├── telemetry/
-│   ├── forecasting/
-│   ├── digital_twin/
-│   ├── agent/
-│   └── evaluation/
-├── tests/
-├── data/
-│   ├── manifests/
-│   ├── raw/                      # immutable generated telemetry
-│   └── processed/                # reproducibly derived data
-├── runs/                         # per-run configs, logs, and summaries
-└── results/                      # aggregate tables and figures
-```
-
-Never store the only copy of raw results inside a temporary directory. Large generated data may be transferred separately, but its manifest, hash, generator configuration, and code revision must remain with the project.
+- [paper/](paper/README.md) contains the manuscript, bibliography, editable diagrams and table, compiled PDF, and claim records.
+- [study/](study/README.md) contains the build script, simulator adapter, configurations, data pipeline, model fitting, controller, analysis, and checks.
+- `runs/` will contain immutable run artifacts once a simulation is authorized. Keep managed copies of raw outputs and manifests when transferring or pruning local storage.
+- `.work/` holds generated build metadata and local check artifacts. The pinned simulator builds inside the Linux filesystem.
 
 ## 11. Portability and transfer checklist
 
-- [ ] Copy `PLAN.md`, `Paper Topic.md`, `Paper Topic.pdf`, `IEEE Proposal.tex`, `IEEE Proposal.pdf`, `architecture.svg`, and the entire `paper/` folder. Include `paper/` explicitly when transferring via Git, since it was untracked at the handoff review.
+- [ ] Copy `PLAN.md`, `Paper Topic.md`, `Paper Topic.pdf`, `IEEE Proposal.tex`, `IEEE Proposal.pdf`, `architecture.svg`, and the entire `paper/` folder. Include the current `paper/` source, bibliography, and compiled PDF.
 - [ ] Include all code, configuration, environment, tests, manifests, and research records once they exist.
 - [ ] Include Git history or the `.git` directory if a repository has been initialized.
 - [ ] Do not rely on absolute paths such as `D:\1.msc\Disaster`; resolve paths from the project root.
 - [ ] Keep secrets and API keys outside the project and document required variable names only.
 - [ ] Record large files omitted from transfer and how to regenerate or retrieve them.
 - [ ] Verify hashes of important source, configuration, and raw-result files after transfer.
-- [ ] On the new PC, rerun the smallest smoke test before continuing experiments.
+- [ ] After authorization, validate the smallest appropriate scenario before continuing experiments on a new PC.
 - [ ] Do not combine results produced by changed simulator/configuration versions without documenting and testing compatibility.
 
 ## 12. Verified seed references
@@ -411,6 +403,8 @@ SHA256 20FE5D6AD5EE718B8059179AA70C005DD7A81752F01154DAEEFCEF15D32E9166
 
 If a listed file is intentionally edited, update its hash and record the change in the decision log. A hash mismatch after a simple copy may indicate an incomplete or altered transfer.
 
+The current PDF matches byte for byte. The Markdown and SVG match the recorded hashes with LF line endings. Git's Windows checkout uses CRLF for those text files.
+
 ## 14. Decision and deviation log
 
 | Date | Decision or deviation | Reason | Evidence/impact |
@@ -419,20 +413,27 @@ If a listed file is intentionally edited, update its hash and record the change 
 | 2026-11-05 | Use simulator-generated data for the initial study | Avoids dependence on unavailable operator data and manual labeling | Limits claims to simulation until external validation |
 | 2026-11-05 | Recommend ns-3 + 5G-LENA as the first implementation path | Open-source, cellular-focused, and portable through Linux/WSL2 | Compatibility must be demonstrated in Milestone 0 |
 | 2026-11-05 | Keep the agent bounded and auditable; LLM optional | Safety and reproducibility are central to the research question | LLM cannot directly bypass action validation or the safety gate |
+| 2026-12-17 | Pin ns-3.49 with 5G-LENA v5.3, and use GCC 14 | Matches the published compatibility matrix and avoids a GCC 13 internal compiler error | Compile and link passed. Runtime controls await the pilot. |
+| 2026-12-17 | Apply flow priority at transport admission and model battery depletion explicitly | Gives versioned, observable actuators in the initial adapter | Radio MAC remains round-robin. Power and X2 handover use native NR APIs. |
+| 2026-12-17 | Keep a fixed pilot no-op/power pair and force one verification breach | Isolates restoration mechanics before fitting models | The pilot checks application, reversal, and observable service, with no policy efficacy claim. |
+| 2026-12-18 | Drop SGW downlink packets whose tunnel identifier is missing after flow release | The original no-op arm stopped with a `map::at` exception after the outage | Both arms completed after the local [simulator patch](study/patches/5g-lena-stale-downlink-teid.patch). The pilot still rejected exact pre-action telemetry matching. |
+| 2026-12-19 | Propose latency-aware LLM extension with eight core arms and calibrated action-effect screening | Recent peer-reviewed work overlaps with the general digital-twin/LLM architecture; a matched incremental recovery test provides a specific, falsifiable networking contribution | [Study protocol](paper/research/llm-study-plan.md) and [closest-competitor review](paper/research/llm-related-work.md). No additional simulation run authorized or launched. |
+| 2026-12-19 | Implement live branching, bounded LLM control and paired model comparison | Independent process restarts sometimes diverged before intervention. Live forks provide a common measured state, and short branch horizons avoid repeated simulation of unused intervals. | [Feasibility evidence](paper/research/feasibility-evidence.md) and [study runbook](study/README.md). Development and test runs remain unopened. |
+| 2026-12-20 | Audit implementation and stage protocol enforcement | Confirmed stale-input and action-budget behavior. Added label coverage auditing, a four-episode full-arm validation subset, and held-out launch checks. | [Engineering audit](paper/research/feasibility-evidence.md). The recorded guard exercise generated no scientific labels. |
+| 2026-12-20 | Run and audit the authorized initial development batch | Establish replay fidelity, action and outcome coverage, and empirical cost before expansion. | [Coverage](runs/campaign-v2/initial-label-coverage.json) and [replay and resource audit](runs/campaign-v2/initial-replay-resource-audit.json). |
+| 2026-12-23 | Fit direct paired-effect candidates and add pre-main gates | Detect absent LLM decisions before opening the held-out runs and plan co-primary power with a compound-variance sensitivity check. | [Readiness and literature review](paper/research/main-readiness.md). The initial fit remains provisional. |
 
 Append future decisions rather than rewriting history. Record protocol changes after Milestone 6 as deviations, with the affected runs and required reruns.
 
 ## 15. Exact next task
 
-On the new PC, start with Milestone 0.
+The authorized pilot ran on 2026-12-18 with scenario seed 87021, ns-3 seed 14809, and ns-3 run 87021. The completed arms report 9.216 s and 9.224 s of runner wall time, 59,584 KiB and 59,736 KiB of peak simulator RSS, and 120,190 and 120,747 trace bytes for the no-op and power runs, respectively. The controller deliberately failed verification to exercise restoration. The surviving cell's transmit-power telemetry and its users' mean reference signal readings both show the increase and its reversal. [No-op manifest](runs/one-action-pilot-rerun/noop/manifest.json) · [Power manifest](runs/one-action-pilot-rerun/power/manifest.json) · [Decision log](runs/one-action-pilot-rerun/power/decisions.jsonl)
 
-1. Check the transfer checklist and verify all three hashes in Section 13.
-2. Inspect the repository status and confirm that the proposal sources and `paper/` are present.
-3. Record the new PC's OS and hardware. Build and run a compatible ns-3/5G-LENA NR example.
-4. Save the installation, build, and run commands and version identifiers in `environment/` or the project root `README.md`.
-5. Run the one-action feasibility test and save the telemetry, settings, runtime, peak RAM, and trace size.
-6. Update the snapshot with the actual outcome and any blocker.
+The original failures, retries and feasibility traces are kept under `runs/`. The [runbook](study/README.md) documents the verified pilot command and separate batch commands. The initial development batch has completed. The other simulation stages remain subject to explicit authorization.
 
-### Suggested restart prompt
+## 16. Initial development batch
 
-> Read `PLAN.md` and the proposed methodology in `paper/sections/methodology.tex`. The project is at the proposal stage. Verify the transferred files, then run the ns-3/5G-LENA example and the one-action feasibility test in Milestone 0. Record the environment, telemetry, and measured resource use in the project and update the plan with the outcome.
+The 2026-12-20 batch ran exactly 60 configured episodes, 48 training and 12 validation, across six families. The 60 distinct scenario seeds range from 91000 to 91684 and use ns-3 seed 14809 with each scenario seed as its ns-3 run number. The [scope snapshot](runs/campaign-v2/initial-authorized-scope.json) preserves the selected configurations and matrix identity. The [execution record](runs/campaign-v2/development-initial-execution.jsonl) links individual job logs.
+
+- **Replay and coverage.** All 700 counterfactual branches had exact pre-action telemetry matches to their anchors, shared their checkpoint session, and completed their outcome horizon. The 878 verified labels comprise 180 no-op windows and 698 action outcomes. Two backup-power branches rejected a transport-priority request and were excluded from action labels. Of 30 handover labels, 29 came from backhaul and one from a clean episode. No-action labels contain 108 breaches and 72 nonbreaches. Surge and clean were nonbreach-only in the sampled windows. The current calibration split yields six independent groups, below the required ten. [Coverage audit](runs/campaign-v2/initial-label-coverage.json)
+- **Resources.** Four workers took 45 min 49.92 s. Peak simulator RSS was 99,528 KiB. The sampled process tree reached 417,811 KiB proportional set size, with sampling starting after launch. Traces totaled 178,315,711 bytes. The run retained per-branch configurations, seeds, logs, raw telemetry, timing and hashes. [Batch timing](runs/campaign-v2/initial-batch-time.txt) · [Replay and resource audit](runs/campaign-v2/initial-replay-resource-audit.json)

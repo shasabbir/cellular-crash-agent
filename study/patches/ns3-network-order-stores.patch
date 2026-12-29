@@ -1,0 +1,45 @@
+diff --git a/src/network/model/buffer.h b/src/network/model/buffer.h
+index 2e1afa26325c75c3e23f008dd8e370c4c974f536..eb4ba6bb2c37328d1f1a3bfee7dc5ea24333229a 100644
+--- a/src/network/model/buffer.h
++++ b/src/network/model/buffer.h
+@@ -11,6 +11,8 @@
+ #include "ns3/assert.h"
+ #include "ns3/deprecated.h"
+ 
++#include <bit>
++#include <cstring>
+ #include <iterator>
+ #include <ostream>
+ #include <stdint.h>
+@@ -987,8 +989,12 @@ Buffer::Iterator::WriteHtonU16(uint16_t data)
+     {
+         buffer = &m_data[m_current - (m_zeroEnd - m_zeroStart)];
+     }
+-    buffer[0] = (data >> 8) & 0xff;
+-    buffer[1] = (data >> 0) & 0xff;
++    // Store the complete network-order field together, including at unaligned offsets.
++    if constexpr (std::endian::native == std::endian::little)
++    {
++        data = std::byteswap(data);
++    }
++    std::memcpy(buffer, &data, sizeof(data));
+     m_current += 2;
+ }
+ 
+@@ -1006,10 +1012,12 @@ Buffer::Iterator::WriteHtonU32(uint32_t data)
+     {
+         buffer = &m_data[m_current - (m_zeroEnd - m_zeroStart)];
+     }
+-    buffer[0] = (data >> 24) & 0xff;
+-    buffer[1] = (data >> 16) & 0xff;
+-    buffer[2] = (data >> 8) & 0xff;
+-    buffer[3] = (data >> 0) & 0xff;
++    // Store the complete network-order field together, including at unaligned offsets.
++    if constexpr (std::endian::native == std::endian::little)
++    {
++        data = std::byteswap(data);
++    }
++    std::memcpy(buffer, &data, sizeof(data));
+     m_current += 4;
+ }
+ 

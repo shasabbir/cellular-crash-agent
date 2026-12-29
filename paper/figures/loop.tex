@@ -2,22 +2,25 @@
 \centering
 \begin{tikzpicture}[x=1cm,y=1cm]
   \begin{scope}[on background layer]
-    \fill[blue!4,rounded corners=3pt] (0,0.81) rectangle (16.2,2.95);
+    \fill[blue!4,rounded corners=3pt] (0,0.81) rectangle (16.2,3.82);
     \fill[black!5,rounded corners=3pt] (4.25,-1.46) rectangle (16.2,0.41);
   \end{scope}
-  \node[font=\footnotesize\bfseries,anchor=west] at (0.25,2.65) {Controller and digital twin};
+  \node[font=\footnotesize\bfseries,anchor=west] at (0.25,3.55) {Controller and digital twin};
   \node[font=\footnotesize\bfseries,anchor=west] at (4.50,0.17) {Network under test};
   \node[process,text width=2.9cm] (obs) at (2.05,1.72) {Time-stamped telemetry\\Recent state and data age};
   \node[process,text width=2.9cm] (forecast) at (6.0,1.72) {Forecast service risk\\and near-term demand};
-  \node[process,text width=2.9cm] (predict) at (10.05,1.72) {Score candidate actions\\against no action};
-  \node[decision,text width=2.9cm] (gate) at (14.10,1.72) {Check limits and select\\one feasible action};
+  \node[process,text width=2.9cm] (predict) at (10.05,1.72) {Calibrated what-if\\action screening};
+  \node[decision,text width=2.9cm] (gate) at (14.10,1.72) {Revalidate action\\using fresh state};
+  \node[decision,text width=3.6cm] (agent) at (11.98,3.02) {Companion arm A only\\Deferred LLM plan};
   \node[environment,text width=2.9cm] (apply) at (14.10,-0.72) {Apply bounded change\\and store prior settings};
   \node[environment,text width=2.9cm] (net) at (10.05,-0.72) {Multicell 5G NR network\\with configured disruptions};
   \node[environment,text width=2.9cm] (measure) at (6.0,-0.72) {Measure service and\\operating limits};
-  \node[decision,text width=2.9cm] (verify) at (2.05,-0.72) {Verify observed effects\\Keep change or revert};
+  \node[decision,text width=2.9cm] (verify) at (2.05,-0.72) {Verify observed effects\\Retain or check reversal};
   \draw[edge] (obs) -- (forecast);
   \draw[edge] (forecast) -- (predict);
-  \draw[edge] (predict) -- (gate);
+  \draw[edge] (predict) -- node[flowlabel,above] {Direct path} (gate);
+  \draw[edge] (predict.north) -- (10.05,2.42) -| ([xshift=-1.05cm]agent.south);
+  \draw[edge] (agent.east) -| (gate.north);
   \draw[edge] (gate) -- node[flowlabel] {Selected action} (apply);
   \draw[edge] (apply) -- (net);
   \draw[edge] (net) -- (measure);
@@ -26,6 +29,6 @@
   \draw[edge] (verify.south) -- (2.05,-1.86) -- (14.10,-1.86) -- (apply.south);
   \node[flowlabel,below] at (8.075,-1.86) {Rollback request if verification fails and restoration is feasible};
 \end{tikzpicture}
-\caption{Proposed closed loop. The surrogate scores alternatives before an intervention. The simulator supplies the observations used to verify the applied action. No action is issued when the controller defers.}
+\caption{Control paths for P and the exploratory planner A. P directly selects a screened action. A can defer a ranked plan. Verification uses delivered service and checks whether restoration is feasible.}
 \label{fig:loop}
 \end{figure*}
